@@ -132,6 +132,93 @@ function grain(ctx: Ctx, seed: number, alpha = 0.035) {
 
 const W_STD: Win = { x: 64, y: 118, w: 510, h: 638, r: 4 };
 
+// ---------- tortoiseshell ----------
+
+let tortoiseCanvas: HTMLCanvasElement | null = null;
+
+/**
+ * Procedural tortoiseshell: domain-warped value noise, streaked along a diagonal, mapped
+ * through honey → amber → chestnut → near-black. Seeded, so every card is identical; drawn
+ * once and reused (it is soft by nature, so it scales up cleanly for print).
+ */
+export function tortoiseshellTexture(): HTMLCanvasElement {
+  if (tortoiseCanvas) return tortoiseCanvas;
+  const W = 300;
+  const H = Math.round((W * (UH + 80)) / (UW + 80));
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d")!;
+  const img = ctx.createImageData(W, H);
+
+  const G = 64;
+  const r = rng(29);
+  const grid = Float32Array.from({ length: G * G }, () => r());
+  const at = (x: number, y: number) => grid[(((y % G) + G) % G) * G + (((x % G) + G) % G)];
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const noise = (x: number, y: number) => {
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    const u = smooth(x - xi);
+    const v = smooth(y - yi);
+    const a = at(xi, yi) + (at(xi + 1, yi) - at(xi, yi)) * u;
+    const b = at(xi, yi + 1) + (at(xi + 1, yi + 1) - at(xi, yi + 1)) * u;
+    return a + (b - a) * v;
+  };
+  const fbm = (x: number, y: number) => {
+    let sum = 0;
+    let amp = 0.5;
+    for (let o = 0; o < 5; o++) {
+      sum += amp * noise(x, y);
+      x = x * 2.03 + 17.1;
+      y = y * 2.03 + 5.7;
+      amp *= 0.5;
+    }
+    return sum / 0.97;
+  };
+  // colour ramp: [position, r, g, b]
+  const ramp: [number, number, number, number][] = [
+    [0.0, 226, 150, 62],
+    [0.3, 196, 110, 36],
+    [0.45, 140, 62, 20],
+    [0.56, 84, 34, 12],
+    [0.68, 42, 17, 7],
+    [1.0, 20, 8, 4],
+  ];
+  const colour = (t: number) => {
+    let i = 0;
+    while (i < ramp.length - 2 && t > ramp[i + 1][0]) i++;
+    const [p0, r0, g0, b0] = ramp[i];
+    const [p1, r1, g1, b1] = ramp[i + 1];
+    const k = Math.min(1, Math.max(0, (t - p0) / (p1 - p0)));
+    return [r0 + (r1 - r0) * k, g0 + (g1 - g0) * k, b0 + (b1 - b0) * k];
+  };
+  const cos = Math.cos(-0.6);
+  const sin = Math.sin(-0.6);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      // rotate, then stretch along one axis so patches flow diagonally
+      const u = ((x * cos - y * sin) / W) * 4.4;
+      const v = ((x * sin + y * cos) / W) * 6.6;
+      const wx = fbm(u + 3.1, v + 1.7);
+      const wy = fbm(u + 8.3, v + 2.8);
+      let t = fbm(u + 1.3 * wx, v + 1.3 * wy);
+      t = Math.min(1, Math.max(0, (t - 0.26) * 2.3));
+      // fine mottling inside the patches
+      t = Math.min(1, Math.max(0, t + (noise(u * 9, v * 4) - 0.5) * 0.12));
+      const [cr, cg, cb] = colour(t);
+      const o = (y * W + x) * 4;
+      img.data[o] = cr;
+      img.data[o + 1] = cg;
+      img.data[o + 2] = cb;
+      img.data[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  tortoiseCanvas = c;
+  return c;
+}
+
 const UNIT_FRAMES: UnitFrame[] = [
   {
     id: "the-signature",
@@ -272,33 +359,24 @@ const UNIT_FRAMES: UnitFrame[] = [
     window: { x: 70, y: 84, w: 498, h: 622, r: 20 },
     under: (ctx, c) => {
       fillAll(ctx, c.primary);
-      const r = rng(5);
       ctx.save();
-      // soft blotches in three depths of brown
-      const layers: [string, number, number, number][] = [
-        ["#9C5E22", 150, 20, 34],
-        ["#5B3314", 190, 14, 24],
-        [c.secondary, 210, 9, 16],
-      ];
-      for (const [col, count, minR, varR] of layers) {
-        ctx.fillStyle = col;
-        ctx.filter = "blur(3px)";
-        for (let i = 0; i < count; i++) {
-          const x = -40 + r() * (UW + 80);
-          const y = -40 + r() * (UH + 80);
-          const rx = minR + r() * varR;
-          ctx.beginPath();
-          ctx.ellipse(x, y, rx, rx * (0.55 + r() * 0.6), r() * Math.PI, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.filter = "none";
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(tortoiseshellTexture(), -40, -40, UW + 80, UH + 80);
       ctx.restore();
+      // polished sheen: a soft diagonal highlight, as on a lacquered shell
+      const sheen = ctx.createLinearGradient(0, 0, UW, UH);
+      sheen.addColorStop(0, "rgba(255,236,200,0.16)");
+      sheen.addColorStop(0.35, "rgba(255,236,200,0)");
+      sheen.addColorStop(0.62, "rgba(255,236,200,0.07)");
+      sheen.addColorStop(1, "rgba(0,0,0,0.12)");
+      ctx.fillStyle = sheen;
+      ctx.fillRect(-60, -60, UW + 120, UH + 120);
       // quiet band behind the logo and meta so they stay legible on the pattern
       const g = ctx.createLinearGradient(0, 760, 0, UH);
       g.addColorStop(0, "rgba(30,16,8,0)");
-      g.addColorStop(0.45, "rgba(30,16,8,0.55)");
-      g.addColorStop(1, "rgba(30,16,8,0.7)");
+      g.addColorStop(0.5, "rgba(30,16,8,0.35)");
+      g.addColorStop(1, "rgba(30,16,8,0.5)");
       ctx.fillStyle = g;
       ctx.fillRect(-60, 760, UW + 120, UH);
     },

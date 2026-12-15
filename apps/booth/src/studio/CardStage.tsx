@@ -118,7 +118,8 @@ export function measureText(el: Pick<TextElement, "text" | "font">) {
 export function elementBox(el: CardElement) {
   if (el.kind === "text") return measureText(el);
   const def = stickerFor(el.stickerId);
-  return { w: STICKER_BASE_MM, h: (STICKER_BASE_MM * (def?.h ?? 100)) / 100 };
+  const w = STICKER_BASE_MM * (def?.size ?? 1);
+  return { w, h: (w * (def?.h ?? 100)) / 100 };
 }
 
 function coverCrop(img: HTMLImageElement, w: number, h: number) {
@@ -411,7 +412,7 @@ function ElementNode({
           listening={false}
           sceneFunc={(ctx) => {
             const def = stickerFor(el.stickerId);
-            if (def) drawSticker(ctx._context, def, STICKER_BASE_MM, () => groupRef.current?.getLayer()?.batchDraw());
+            if (def) drawSticker(ctx._context, def, STICKER_BASE_MM * (def.size ?? 1), () => groupRef.current?.getLayer()?.batchDraw());
           }}
         />
       )}

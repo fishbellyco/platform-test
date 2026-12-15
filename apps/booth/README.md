@@ -86,7 +86,8 @@ Townhouse (`src/brands/townhouse/`):
   - the Townhouse logo, date and card number sit on a locked layer above the customer's stickers and text.
 - **49 PNG stickers** (`public/brands/townhouse/stickers/`, listed in `sticker-manifest.json` and `stickers.ts`):
   - grouped as Chic, Playful and Life moments;
-  - drawn exactly as supplied: original proportions and transparency, with no added borders or shadows.
+  - drawn as supplied: original proportions, colours and borders, with no added borders or shadows;
+  - one clean-up: many stickers cut from the kit's sheets carried a strip of sheet paper and drop shadow under their white border, which showed as a white smear on dark frames. `scripts/clean_sticker_shadows.py` removes it by making those pixels transparent only; the artwork and the sticker's own border are unchanged. The kit's untouched originals are in the asset kit.
 - **Photos are captured in portrait** (4:5).
 
 **Missing approved assets** (also listed in Admin › Partner brand):

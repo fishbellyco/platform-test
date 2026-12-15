@@ -460,7 +460,7 @@ export function Studio() {
 
       {ghost && (
         <div className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2" style={{ left: ghost.x, top: ghost.y }}>
-          <StickerThumb def={stickers.find((s) => s.id === ghost.stickerId)!} size={Math.round(13 * scale)} />
+          <StickerThumb def={stickers.find((s) => s.id === ghost.stickerId)!} size={Math.round(13 * scale * (stickers.find((s) => s.id === ghost.stickerId)?.size ?? 1))} />
         </div>
       )}
       {confirmReset && (

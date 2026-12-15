@@ -11,12 +11,16 @@ import { TOWNHOUSE_FRAMES, TOWNHOUSE_SWATCHES, TH, TH_SANS, TH_SERIF } from "./f
 
 const C = kit.colors;
 
+// Stickers that read too small at the standard width (a wide, short wordmark).
+const STICKER_SIZE: Record<string, number> = { "townhouse-wordmark": 1.3 };
+
 // The supplied PNG stickers, as they are: width is 100 units, height keeps the artwork's proportions.
 const stickers: StickerDef[] = TOWNHOUSE_STICKER_ASSETS.map((a) => ({
   id: `th-${a.id}`,
   name: a.name,
   category: a.category,
   h: (100 * a.height) / a.width,
+  size: STICKER_SIZE[a.id],
   parts: [{ image: a.url }],
 }));
 

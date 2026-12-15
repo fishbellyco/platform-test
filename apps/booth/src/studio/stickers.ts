@@ -23,6 +23,8 @@ export interface StickerDef {
   category: "cute" | "glam" | "doodle" | "words" | "fishbelly" | "brand" | "chic" | "playful" | "life-moments";
   /** box size in units; width is always 100 */
   h: number;
+  /** size on the card relative to the standard sticker width (default 1) */
+  size?: number;
   parts: StickerPart[];
   custom?: boolean;
 }
