@@ -7,8 +7,11 @@
     "dev": "pnpm --filter @fishbelly/web dev",
     "build": "pnpm --filter @fishbelly/web build",
     "demo": "tsx scripts/demo.ts",
-    "test": "tsx --test packages/core/test/*.test.ts packages/pipeline/test/*.test.ts",
-    "typecheck": "tsc -p packages/core && tsc -p packages/pipeline"
+    "test": "tsx --test packages/core/test/*.test.ts packages/pipeline/test/*.test.ts apps/booth/test/*.test.ts",
+    "typecheck": "tsc -p packages/core && tsc -p packages/pipeline && tsc -p apps/booth",
+    "booth:dev": "pnpm --filter @fishbelly/booth dev",
+    "booth:build": "pnpm --filter @fishbelly/booth build",
+    "booth:kiosk": "pnpm --filter @fishbelly/booth kiosk"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

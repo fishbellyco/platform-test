@@ -11,6 +11,7 @@ pnpm install
 pnpm test        # constraint + pipeline tests
 pnpm demo        # the whole journey in the terminal
 pnpm dev         # http://localhost:3000
+pnpm booth:dev   # nail photo booth, http://localhost:5173
 ```
 
 Everything runs on mock providers by default: no keys, no database, no cost.
@@ -31,6 +32,7 @@ Local data lives in `apps/web/.data/` (delete it to reset).
 | `packages/core` | Product templates, `DesignSpec`, constraint and validation rules. No dependencies. |
 | `packages/pipeline` | Pipeline steps, job recording, stores, provider adapters and mocks. |
 | `apps/web` | Next.js: studio, embed, admin, API routes, `public/embed.js`. |
+| `apps/booth` | FISHBELLY ★ NAIL CLUB salon photo-booth kiosk (Vite + React, MediaPipe, Konva, local print service). Separate from the customisation pipeline; see [`apps/booth/README.md`](apps/booth/README.md). |
 | `services/geometry` | Python service that measures meshes (trimesh). |
 | `db/schema.sql` | Postgres schema for the move to Supabase. |
 
