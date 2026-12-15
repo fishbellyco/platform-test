@@ -33,7 +33,9 @@ export function CameraScreen() {
   const session = state.session!;
   const pose = useMemo(() => resolvePose(session.poseId!, settings), [session.poseId, settings.poses]); // eslint-disable-line react-hooks/exhaustive-deps
   const aspect = captureAspect(layout, brand.photoAspect);
-  const cam = settings.camera;
+  // A phone's back camera is never mirrored (it faces away from the customer).
+  const [rearCamera, setRearCamera] = useState(false);
+  const cam = useMemo(() => (rearCamera ? { ...settings.camera, mirror: false } : settings.camera), [settings.camera, rearCamera]);
   const det = settings.detection;
   const finalShot = settings.timing.maxRetakes > 0 && session.retakesUsed === settings.timing.maxRetakes;
 
@@ -85,6 +87,7 @@ export function CameraScreen() {
         streamRef.current = stream;
         const v = videoRef.current!;
         v.srcObject = stream;
+        setRearCamera(stream.getVideoTracks()[0]?.getSettings?.().facingMode === "environment");
         await v.play().catch(() => undefined);
         stream.getVideoTracks()[0]?.addEventListener("ended", () => {
           log("error", "camera", "camera disconnected");

@@ -25,7 +25,7 @@ export interface PoseOverride {
 }
 
 export interface Settings {
-  version: 1;
+  version: 2;
   adminPinHash: string;
   devMode: boolean;
   /** active partner theme (see src/brands) */
@@ -126,11 +126,11 @@ export const DEFAULT_TOLERANCE: PoseTolerance = {
 
 export function defaultSettings(): Settings {
   return {
-    version: 1,
+    version: 2,
     adminPinHash: hashPin(DEFAULT_PIN),
     devMode: false,
     brandId: "townhouse",
-    camera: { deviceId: null, width: 3840, height: 2160, rotation: 0, mirror: false, zoom: 1, offsetX: 0, offsetY: 0 },
+    camera: { deviceId: null, width: 3840, height: 2160, rotation: 0, mirror: true, zoom: 1, offsetX: 0, offsetY: 0 },
     detection: {
       minDetectionConfidence: 0.4,
       minPresenceConfidence: 0.4,
@@ -218,7 +218,16 @@ const KEY = "fishbelly.booth.settings.v1";
 export function loadSettings(storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage): Settings {
   try {
     const raw = storage?.getItem(KEY);
-    if (raw) return mergeSettings(defaultSettings(), JSON.parse(raw));
+    if (raw) {
+      const stored = JSON.parse(raw);
+      // v2: the camera is mirrored by default (like a mirror, so hands are easy to line up
+      // with the guide); settings saved before then still carry the old default.
+      if (stored && typeof stored === "object" && (stored.version ?? 1) < 2) {
+        if (stored.camera) delete stored.camera.mirror;
+        stored.version = 2;
+      }
+      return mergeSettings(defaultSettings(), stored);
+    }
   } catch {
     /* corrupted settings fall back to defaults */
   }
