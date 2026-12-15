@@ -1,0 +1,345 @@
+[
+  {
+    "id": "townhouse-wordmark",
+    "name": "Townhouse Wordmark",
+    "category": "chic",
+    "asset": "stickers/townhouse-wordmark.png",
+    "provisionalLogo": true
+  },
+  {
+    "id": "chrome-sparkle",
+    "name": "Chrome Sparkle",
+    "category": "chic",
+    "asset": "stickers/chrome-sparkle.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "sunglasses",
+    "name": "Sunglasses",
+    "category": "chic",
+    "asset": "stickers/sunglasses.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "tortoiseshell-clip",
+    "name": "Tortoiseshell Clip",
+    "category": "chic",
+    "asset": "stickers/tortoiseshell-clip.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "fresh-set",
+    "name": "Fresh Set",
+    "category": "chic",
+    "asset": "stickers/fresh-set.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "ten-out-of-ten",
+    "name": "Ten Out Of Ten",
+    "category": "chic",
+    "asset": "stickers/ten-out-of-ten.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "martini",
+    "name": "Martini",
+    "category": "chic",
+    "asset": "stickers/martini.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "chrome-heart",
+    "name": "Chrome Heart",
+    "category": "chic",
+    "asset": "stickers/chrome-heart.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "lipstick-kiss",
+    "name": "Lipstick Kiss",
+    "category": "chic",
+    "asset": "stickers/lipstick-kiss.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "dice",
+    "name": "Dice",
+    "category": "chic",
+    "asset": "stickers/dice.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "eight-ball",
+    "name": "Eight Ball",
+    "category": "chic",
+    "asset": "stickers/eight-ball.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "dachshund",
+    "name": "Dachshund",
+    "category": "chic",
+    "asset": "stickers/dachshund.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "takeaway-coffee",
+    "name": "Takeaway Coffee",
+    "category": "chic",
+    "asset": "stickers/takeaway-coffee.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "white-lily",
+    "name": "White Lily",
+    "category": "chic",
+    "asset": "stickers/white-lily.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "cherries",
+    "name": "Cherries",
+    "category": "playful",
+    "asset": "stickers/cherries.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "winking-cat",
+    "name": "Winking Cat",
+    "category": "playful",
+    "asset": "stickers/winking-cat.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "pink-heart",
+    "name": "Pink Heart",
+    "category": "playful",
+    "asset": "stickers/pink-heart.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "cat-in-sunglasses",
+    "name": "Cat In Sunglasses",
+    "category": "playful",
+    "asset": "stickers/cat-in-sunglasses.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "pearl-heart",
+    "name": "Pearl Heart",
+    "category": "playful",
+    "asset": "stickers/pearl-heart.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "disco-ball",
+    "name": "Disco Ball",
+    "category": "playful",
+    "asset": "stickers/disco-ball.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "nail-polish",
+    "name": "Nail Polish",
+    "category": "playful",
+    "asset": "stickers/nail-polish.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "crystal-heart",
+    "name": "Crystal Heart",
+    "category": "playful",
+    "asset": "stickers/crystal-heart.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "graphic-flower",
+    "name": "Graphic Flower",
+    "category": "playful",
+    "asset": "stickers/graphic-flower.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "satin-bow",
+    "name": "Satin Bow",
+    "category": "life-moments",
+    "asset": "stickers/satin-bow.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "wedding-rings",
+    "name": "Wedding Rings",
+    "category": "life-moments",
+    "asset": "stickers/wedding-rings.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "engagement-ring",
+    "name": "Engagement Ring",
+    "category": "life-moments",
+    "asset": "stickers/engagement-ring.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "champagne",
+    "name": "Champagne",
+    "category": "life-moments",
+    "asset": "stickers/champagne.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "bridal-veil",
+    "name": "Bridal Veil",
+    "category": "life-moments",
+    "asset": "stickers/bridal-veil.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "wedding-cake",
+    "name": "Wedding Cake",
+    "category": "life-moments",
+    "asset": "stickers/wedding-cake.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "bridal-bouquet",
+    "name": "Bridal Bouquet",
+    "category": "life-moments",
+    "asset": "stickers/bridal-bouquet.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "red-hearts",
+    "name": "Red Hearts",
+    "category": "life-moments",
+    "asset": "stickers/red-hearts.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "flight-polaroid",
+    "name": "Flight Polaroid",
+    "category": "life-moments",
+    "asset": "stickers/flight-polaroid.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "airplane",
+    "name": "Airplane",
+    "category": "life-moments",
+    "asset": "stickers/airplane.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "luggage-tag",
+    "name": "Luggage Tag",
+    "category": "life-moments",
+    "asset": "stickers/luggage-tag.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "suitcase",
+    "name": "Suitcase",
+    "category": "life-moments",
+    "asset": "stickers/suitcase.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "palm-tree",
+    "name": "Palm Tree",
+    "category": "life-moments",
+    "asset": "stickers/palm-tree.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "beach-umbrella",
+    "name": "Beach Umbrella",
+    "category": "life-moments",
+    "asset": "stickers/beach-umbrella.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "coastal-stamp",
+    "name": "Coastal Stamp",
+    "category": "life-moments",
+    "asset": "stickers/coastal-stamp.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "croissant",
+    "name": "Croissant",
+    "category": "life-moments",
+    "asset": "stickers/croissant.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "espresso",
+    "name": "Espresso",
+    "category": "life-moments",
+    "asset": "stickers/espresso.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "digital-camera",
+    "name": "Digital Camera",
+    "category": "life-moments",
+    "asset": "stickers/digital-camera.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "sunset-polaroid",
+    "name": "Sunset Polaroid",
+    "category": "life-moments",
+    "asset": "stickers/sunset-polaroid.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "four-leaf-clover",
+    "name": "Four Leaf Clover",
+    "category": "life-moments",
+    "asset": "stickers/four-leaf-clover.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "new-home-keys",
+    "name": "New Home Keys",
+    "category": "life-moments",
+    "asset": "stickers/new-home-keys.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "graduation-cap",
+    "name": "Graduation Cap",
+    "category": "life-moments",
+    "asset": "stickers/graduation-cap.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "diploma",
+    "name": "Diploma",
+    "category": "life-moments",
+    "asset": "stickers/diploma.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "birthday-cake",
+    "name": "Birthday Cake",
+    "category": "life-moments",
+    "asset": "stickers/birthday-cake.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "baby-bottle",
+    "name": "Baby Bottle",
+    "category": "life-moments",
+    "asset": "stickers/baby-bottle.png",
+    "provisionalLogo": false
+  },
+  {
+    "id": "silver-star-balloon",
+    "name": "Silver Star Balloon",
+    "category": "life-moments",
+    "asset": "stickers/silver-star-balloon.png",
+    "provisionalLogo": false
+  }
+]

@@ -1,14 +1,98 @@
 import type { CSSProperties, ReactNode } from "react";
 import { referenceBox, REFERENCE_ASPECT, type PoseDef } from "../poses/poses";
 import { sfx } from "../lib/sound";
+import { activeBrand } from "../brands";
 
-export function Logo({ className = "", size = "text-3xl" }: { className?: string; size?: string }) {
+/**
+ * The active partner's logo. Uses the approved file when supplied; otherwise a clearly
+ * labelled placeholder (never a recreation of the partner's wordmark).
+ * `size` sets the logo height via font-size (1em = cap height of the placeholder).
+ */
+export function Logo({ className = "", size = "text-3xl", variant = "dark" }: { className?: string; size?: string; variant?: "dark" | "light" }) {
+  const b = activeBrand();
+  const url = variant === "light" ? b.logo.light : b.logo.dark;
+  if (url)
+    return (
+      <div className={`${size} flex items-center ${className}`}>
+        <img src={url} alt={b.name} className="h-[1.6em] w-auto" draggable={false} />
+      </div>
+    );
+  if (b.logo.textIsWordmark)
+    return (
+      <div className={`display ${size} flex items-center gap-[0.35em] whitespace-nowrap ${className}`}>
+        <span>Fishbelly</span>
+        <Star className="h-[0.9em] w-[0.9em]" />
+        <span>Nail Club</span>
+      </div>
+    );
   return (
-    <div className={`display ${size} flex items-center gap-[0.35em] whitespace-nowrap ${className}`}>
-      <span>Fishbelly</span>
-      <Star className="h-[0.9em] w-[0.9em]" />
-      <span>Nail Club</span>
+    <div className={`${size} flex ${className}`} data-testid="logo-placeholder" title="Placeholder: the approved logo file has not been supplied">
+      <div className={`inline-flex flex-col items-center border border-dashed px-[0.6em] pb-[0.25em] pt-[0.35em] leading-none ${variant === "light" ? "border-on-dark/50 text-on-dark" : "border-ink/40 text-ink"}`}>
+        <span className="whitespace-nowrap font-sans text-[1em] tracking-[0.34em]" style={{ marginRight: "-0.34em" }}>
+          {b.logo.placeholderText.toUpperCase()}
+        </span>
+        <span className="mt-[0.35em] whitespace-nowrap font-sans text-[max(8px,0.26em)] tracking-[0.2em] opacity-70">LOGO PLACEHOLDER</span>
+      </div>
     </div>
+  );
+}
+
+/** Discreet technology-partner credit ("Powered by Fishbelly"). */
+export function PoweredBy({ className = "" }: { className?: string }) {
+  const a = activeBrand().attribution;
+  if (!a) return null;
+  return (
+    <div className={`eyebrow text-[max(10px,1.1vh)] opacity-60 ${className}`} data-testid="powered-by">
+      {a}
+    </div>
+  );
+}
+
+export const STEPS = ["hands", "pose", "camera", "review", "studio", "preview"] as const;
+
+/** Quiet progress cue: "02 — 06". */
+export function Progress({ step, className = "" }: { step: (typeof STEPS)[number]; className?: string }) {
+  const i = STEPS.indexOf(step) + 1;
+  return (
+    <div className={`eyebrow flex items-center gap-3 text-[max(10px,1.2vh)] ${className}`} aria-label={`Step ${i} of ${STEPS.length}`}>
+      <span>{String(i).padStart(2, "0")}</span>
+      <span className="h-px w-[3vw] bg-current opacity-40" />
+      <span className="opacity-50">{String(STEPS.length).padStart(2, "0")}</span>
+    </div>
+  );
+}
+
+/** Text-only back action with an arrow. */
+export function TextButton({ children, onClick, testId, className = "" }: { children: ReactNode; onClick: () => void; testId?: string; className?: string }) {
+  return (
+    <button
+      type="button"
+      data-testid={testId}
+      onClick={() => {
+        sfx.tap();
+        onClick();
+      }}
+      className={`eyebrow min-h-12 text-[max(11px,1.35vh)] transition-opacity active:opacity-50 ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Consistent screen header: back action, logo, progress. */
+export function TopBar({ back, step, dark }: { back?: { label: string; onClick: () => void; testId?: string }; step?: (typeof STEPS)[number]; dark?: boolean }) {
+  return (
+    <header className="relative z-10 grid grid-cols-3 items-center">
+      <div className="justify-self-start">
+        {back && (
+          <TextButton onClick={back.onClick} testId={back.testId ?? "back"}>
+            ←&nbsp;&nbsp;{back.label}
+          </TextButton>
+        )}
+      </div>
+      <Logo size="text-[max(12px,1.7vh)]" className="justify-self-center" variant={dark ? "light" : "dark"} />
+      <div className="justify-self-end">{step && <Progress step={step} />}</div>
+    </header>
   );
 }
 
@@ -64,7 +148,7 @@ type BtnProps = {
   onClick?: () => void;
   className?: string;
   disabled?: boolean;
-  color?: "cherry" | "cobalt" | "butter" | "cream" | "ink" | "mint" | "bubblegum";
+  color?: "cherry" | "cobalt" | "butter" | "cream" | "ink" | "mint" | "bubblegum" | "primary" | "secondary" | "accent" | "light";
   testId?: string;
   silent?: boolean;
 };
@@ -77,6 +161,10 @@ const COLORS: Record<NonNullable<BtnProps["color"]>, string> = {
   ink: "bg-ink text-cream",
   mint: "bg-mint text-ink",
   bubblegum: "bg-bubblegum text-ink",
+  primary: "bg-ink text-surface",
+  secondary: "bg-transparent text-ink",
+  accent: "bg-accent text-on-accent border-accent",
+  light: "bg-on-dark text-dark border-on-dark",
 };
 
 export function BigButton({ children, onClick, className = "", disabled, color = "cherry", testId, silent }: BtnProps) {
@@ -114,6 +202,12 @@ export function ChipButton({ children, onClick, className = "", disabled, color 
 }
 
 export function BackButton({ onClick, label = "Back" }: { onClick: () => void; label?: string }) {
+  if (activeBrand().motion === "calm")
+    return (
+      <TextButton onClick={onClick} testId="back">
+        ←&nbsp;&nbsp;{label}
+      </TextButton>
+    );
   return (
     <ChipButton onClick={onClick} className="flex items-center gap-2" testId="back">
       <span className="text-2xl leading-none">←</span> {label}
@@ -181,6 +275,7 @@ export function PoseOverlay({
 
 /** Scattered decorative shapes for backgrounds. */
 export function Confetti({ seed = 1, count = 14, className = "" }: { seed?: number; count?: number; className?: string }) {
+  if (activeBrand().motion === "calm") return null;
   let x = seed * 9301 + 49297;
   const rnd = () => {
     x = (x * 9301 + 49297) % 233280;

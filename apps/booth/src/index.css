@@ -3,18 +3,35 @@
 @import "@fontsource-variable/fraunces/full.css";
 @import "@fontsource-variable/fraunces/full-italic.css";
 
+/*
+ * Every colour, font and button style below is a CSS variable set at runtime from the
+ * active partner theme (src/brands). Class names such as bg-cherry are legacy aliases
+ * that each theme maps onto its own palette; new code uses the semantic names.
+ */
 @theme {
-  --color-bubblegum: #ffb8d9;
-  --color-blush: #ffdcea;
-  --color-cherry: #e8112d;
-  --color-cobalt: #2340ff;
-  --color-butter: #ffe98a;
-  --color-cream: #fff8e7;
-  --color-ink: #1b0f14;
-  --color-mint: #32e0a0;
-  --font-display: "Archivo Variable", system-ui, sans-serif;
-  --font-serif: "Fraunces Variable", Georgia, serif;
-  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-sand: var(--c-sand);
+  --color-accent: var(--c-accent);
+  --color-on-accent: var(--c-on-accent);
+  --color-blush: var(--c-blush);
+  --color-olive: var(--c-olive);
+  --color-error: var(--c-error);
+  --color-dark: var(--c-dark);
+  --color-on-dark: var(--c-on-dark);
+  /* legacy aliases */
+  --color-bubblegum: var(--c-bubblegum);
+  --color-cherry: var(--c-cherry);
+  --color-cobalt: var(--c-cobalt);
+  --color-butter: var(--c-butter);
+  --color-cream: var(--c-cream);
+  --color-mint: var(--c-mint);
+  --font-display: var(--f-head);
+  --font-serif: var(--f-serif);
+  --font-sans: var(--f-body);
 }
 
 html,
@@ -23,7 +40,7 @@ body,
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: var(--color-bubblegum);
+  background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -38,55 +55,81 @@ button {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
 
-/* Oversized editorial display type */
+/* Headlines */
 .display {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-stretch: 125%;
-  letter-spacing: -0.02em;
-  line-height: 0.9;
-  text-transform: uppercase;
+  font-family: var(--f-head);
+  font-weight: var(--head-weight);
+  font-style: var(--head-style);
+  font-stretch: var(--head-stretch);
+  letter-spacing: var(--head-tracking);
+  line-height: var(--head-leading);
+  text-transform: var(--head-transform);
 }
+/* Emphasis inside headlines */
 .editorial {
-  font-family: var(--font-serif);
+  font-family: var(--f-serif);
   font-style: italic;
-  font-weight: 600;
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-weight: var(--em-weight);
+  font-variation-settings: var(--em-variation);
+  text-transform: none;
+}
+/* Small tracked capitals: labels, eyebrows, attribution */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
 }
 
-/* Chunky, tactile buttons */
+/* Buttons */
 .btn {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-stretch: 115%;
-  text-transform: uppercase;
-  border: 4px solid var(--color-ink);
-  border-radius: 999px;
-  box-shadow: 0 8px 0 var(--color-ink);
-  transition: transform 90ms ease, box-shadow 90ms ease, background 150ms ease;
+  font-family: var(--btn-font);
+  font-weight: var(--btn-weight);
+  font-stretch: var(--btn-stretch);
+  letter-spacing: var(--btn-tracking);
+  text-transform: var(--btn-transform);
+  border: var(--btn-border) solid var(--color-ink);
+  border-radius: var(--btn-radius);
+  box-shadow: var(--btn-shadow);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background-color 200ms ease,
+    color 200ms ease,
+    opacity 200ms ease;
 }
 .btn:active:not(:disabled) {
-  transform: translateY(6px);
-  box-shadow: 0 2px 0 var(--color-ink);
+  transform: var(--btn-press);
+  box-shadow: var(--btn-shadow-active);
 }
 .btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 .chip {
-  border: 3px solid var(--color-ink);
-  border-radius: 999px;
-  box-shadow: 0 4px 0 var(--color-ink);
+  font-family: var(--btn-font);
+  border: var(--chip-border) solid var(--color-ink);
+  border-radius: var(--chip-radius);
+  box-shadow: var(--chip-shadow);
+  letter-spacing: var(--chip-tracking);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background-color 200ms ease,
+    opacity 200ms ease;
 }
 .chip:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--color-ink);
+  transform: var(--btn-press);
+  box-shadow: none;
 }
 .card-shadow {
-  box-shadow:
-    0 2px 0 rgba(27, 15, 20, 0.15),
-    0 30px 60px -20px rgba(27, 15, 20, 0.45);
+  box-shadow: var(--card-shadow);
 }
 
 /* Screen transitions */
@@ -236,5 +279,125 @@ button {
   *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* Calm motion (luxury partner themes): no overshoot, no wobble, no bouncing. */
+@keyframes calm-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes calm-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes calm-count {
+  0% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes calm-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-8px) rotate(var(--r, 0deg));
+  }
+}
+html[data-motion="calm"] .screen-in {
+  animation: calm-in 620ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+html[data-motion="calm"] .pop-in {
+  animation: calm-pop 700ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+html[data-motion="calm"] .count-pop {
+  animation: calm-count 1s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+html[data-motion="calm"] .float {
+  animation: calm-float 7s ease-in-out infinite;
+}
+html[data-motion="calm"] .wiggle,
+html[data-motion="calm"] .pulse-ring,
+html[data-motion="calm"] .spin-slow {
+  animation: none;
+}
+html[data-motion="calm"] .flash {
+  animation: flash 900ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+/* Townhouse welcome: cards drifting into a wallet */
+@keyframes deal {
+  0% {
+    opacity: 0;
+    transform: translate(var(--fx, 0), 40px) rotate(var(--r0, 0deg));
+  }
+  12%,
+  70% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(var(--r, 0deg));
+  }
+  88% {
+    opacity: 1;
+    transform: translate(var(--tx, 0), var(--ty, 120px)) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0), var(--ty, 120px)) rotate(0deg);
+  }
+}
+.deal {
+  animation: deal 12s cubic-bezier(0.45, 0, 0.25, 1) infinite both;
+}
+@keyframes rise {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes hairline {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes into-wallet-calm {
+  0% {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(8%);
   }
 }

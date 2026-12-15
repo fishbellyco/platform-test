@@ -1,25 +1,24 @@
-import { BackButton, Confetti, Logo } from "../components/ui";
+import { Confetti, TopBar } from "../components/ui";
 import { useStore } from "../state/store";
 import { sfx } from "../lib/sound";
 
-const OPTIONS = [
-  { mode: "one" as const, label: "One hand", image: "/poses/main-character.jpg", bg: "bg-butter", tilt: "-rotate-2" },
-  { mode: "two" as const, label: "Two hands", image: "/poses/double-take.jpg", bg: "bg-cobalt", tilt: "rotate-2" },
-];
-
 export function HandSelect() {
-  const { dispatch } = useStore();
+  const { dispatch, brand } = useStore();
+  const copy = brand.copy.hands;
+  const options = [
+    { mode: "one" as const, n: "01", label: copy.one, image: brand.handImages.one },
+    { mode: "two" as const, n: "02", label: copy.two, image: brand.handImages.two },
+  ];
   return (
-    <div className="screen-in relative flex h-full flex-col bg-blush px-[4vw] py-[3vh]">
+    <div className="screen-in relative flex h-full flex-col bg-bg px-[5vw] py-[3.5vh]">
       <Confetti seed={8} count={8} />
-      <header className="relative z-10 flex items-center justify-between">
-        <BackButton onClick={() => dispatch({ type: "BACK" })} label="Start over" />
-        <Logo size="text-2xl" />
-        <div className="w-40" />
-      </header>
-      <h1 className="display relative z-10 mt-[2vh] text-center text-[6.2vw]">One hand or two?</h1>
-      <div className="relative z-10 mt-[3vh] flex flex-1 items-stretch justify-center gap-[4vw] pb-[2vh]">
-        {OPTIONS.map((o) => (
+      <TopBar back={{ label: copy.back, onClick: () => dispatch({ type: "BACK" }) }} step="hands" />
+      <div className="relative z-10 mt-[4vh] text-center">
+        <h1 className="display text-[min(4.6vw,8.4vh)]">{copy.title}</h1>
+        <p className="mt-[1.4vh] text-[max(15px,2vh)] text-muted">{copy.subtitle}</p>
+      </div>
+      <div className="relative z-10 mt-[4.5vh] flex min-h-0 flex-1 justify-center gap-[3.6vw] pb-[1vh]">
+        {options.map((o) => (
           <button
             key={o.mode}
             data-testid={`hands-${o.mode}`}
@@ -27,12 +26,20 @@ export function HandSelect() {
               sfx.pop();
               dispatch({ type: "CHOOSE_HANDS", mode: o.mode });
             }}
-            className={`group relative flex w-[40vw] flex-col overflow-hidden rounded-[36px] border-[5px] border-ink ${o.bg} ${o.tilt} shadow-[0_14px_0_#1b0f14] transition-transform active:translate-y-2 active:shadow-[0_4px_0_#1b0f14]`}
+            className="group flex w-[36vw] min-h-0 flex-col text-left"
           >
-            <img src={o.image} alt="" className="h-0 min-h-0 w-full flex-1 object-cover" draggable={false} />
-            <span className={`display border-t-[5px] border-ink py-[2.4vh] text-[4vw] ${o.mode === "two" ? "text-cream" : "text-ink"}`}>
-              {o.label}
-            </span>
+            <div className="relative min-h-0 w-full flex-1 overflow-hidden bg-sand">
+              <img
+                src={o.image}
+                alt=""
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-active:scale-[1.02]"
+                draggable={false}
+              />
+            </div>
+            <div className="mt-[1.8vh] flex items-baseline justify-between border-t border-ink/20 pt-[1.4vh]">
+              <span className="display text-[min(2.6vw,4.6vh)]">{o.label}</span>
+              <span className="eyebrow text-[max(10px,1.2vh)] text-muted">{o.n}</span>
+            </div>
           </button>
         ))}
       </div>

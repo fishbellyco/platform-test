@@ -103,7 +103,9 @@ function useKioskGuards(active: boolean) {
 const IDLE_STAGES: Stage[] = ["hands", "pose", "camera", "review", "preview"];
 
 function InactivityGuard() {
-  const { state, dispatch, settings, adminOpen } = useStore();
+  const { state, dispatch, settings, adminOpen, brand } = useStore();
+  const copy = brand.copy.idle;
+  const calm = brand.motion === "calm";
   const [left, setLeft] = useState<number | null>(null);
   const last = useRef(Date.now());
   const watched = IDLE_STAGES.includes(state.stage) && !adminOpen && !isPrintActive(state.session);
@@ -142,11 +144,14 @@ function InactivityGuard() {
   if (left === null) return null;
   return (
     <div className="screen-in fixed inset-0 z-40 flex items-center justify-center bg-ink/70" data-testid="idle-warning">
-      <div className="pop-in flex flex-col items-center gap-6 rounded-[40px] border-[5px] border-ink bg-butter px-16 py-12 text-center">
-        <span className="display text-[8vh]">Still there?</span>
-        <span className="editorial text-[3.4vh]">We'll start over in {left}…</span>
-        <BigButton color="cherry" testId="still-here">
-          I'm here!
+      <div
+        className={`pop-in flex max-w-[60vw] flex-col items-center gap-6 px-16 py-12 text-center ${calm ? "bg-surface" : "rounded-[40px] border-[5px] border-ink bg-butter"}`}
+      >
+        <span className="display text-[min(8vh,5vw)]">{copy.title}</span>
+        <span className={`editorial text-[3vh] ${calm ? "text-muted" : ""}`}>{copy.body}</span>
+        <span className="display text-[6vh] tabular-nums">{left}</span>
+        <BigButton color={calm ? "primary" : "cherry"} className={calm ? "py-[2.4vh] text-[max(13px,1.9vh)]" : ""} testId="still-here">
+          {copy.stay}
         </BigButton>
       </div>
     </div>

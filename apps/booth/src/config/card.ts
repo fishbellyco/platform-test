@@ -12,6 +12,8 @@ export interface Rect {
 
 export interface PhotoSlot extends Rect {
   radius: number;
+  /** window shape; rect (with radius) by default */
+  shape?: "rect" | "oval" | "quatrefoil";
 }
 
 export interface CardLayout {
@@ -58,8 +60,12 @@ export function cardLayout(card: Settings["card"]): CardLayout {
   };
 }
 
-/** Aspect ratio (w/h) every captured photo should have so it fills slot 0 exactly. */
-export function captureAspect(layout: CardLayout): number {
+/**
+ * Aspect ratio (w/h) of every captured photo. A brand can fix it (its frames' windows
+ * are designed around it); otherwise the photo fills slot 0 of the card layout exactly.
+ */
+export function captureAspect(layout: CardLayout, brandAspect?: number): number {
+  if (brandAspect) return brandAspect;
   const s = layout.slots[0];
   return s.w / s.h;
 }
@@ -81,9 +87,9 @@ export function printPixels(layout: CardLayout) {
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
 
 /** Short, human-friendly unique card ID, e.g. FB-7K2Q-9MXA. */
-export function makeCardId(rand: () => number = Math.random): string {
+export function makeCardId(rand: () => number = Math.random, prefix = "FB"): string {
   const pick = (n: number) => Array.from({ length: n }, () => ALPHABET[Math.floor(rand() * ALPHABET.length)]).join("");
-  return `FB-${pick(4)}-${pick(4)}`;
+  return `${prefix}-${pick(4)}-${pick(4)}`;
 }
 
 export function formatCardDate(d: Date): string {

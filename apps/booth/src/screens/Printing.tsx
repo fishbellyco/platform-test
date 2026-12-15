@@ -5,6 +5,7 @@ import { CardStage } from "../studio/CardStage";
 import { renderCard } from "../studio/exportCard";
 import { runPrint } from "../print/printClient";
 import { BigButton, Logo, Star } from "../components/ui";
+import { hasApprovedLogo } from "../brands";
 import { PinPad } from "../components/PinPad";
 import { hashPin } from "../config/settings";
 import { useCardMeta, useViewport } from "./Studio";
@@ -37,7 +38,9 @@ export function useAuthorisedRetry() {
 }
 
 export function Printing() {
-  const { state, dispatch, layout, settings, devMode, dev } = useStore();
+  const { state, dispatch, layout, settings, devMode, dev, brand } = useStore();
+  const copy = brand.copy.printing;
+  const calm = brand.motion === "calm";
   const s = state.session!;
   const p = s.print;
   const design = currentDesign(s)!;
@@ -52,6 +55,12 @@ export function Printing() {
     started.add(key);
     (async () => {
       try {
+        const simulate = devMode && dev.printOutcome !== "real" ? dev.printOutcome : null;
+        // the partner's artwork must not go to a real printer with a placeholder logo
+        if (!simulate && !hasApprovedLogo(brand) && !settings.printer.allowPlaceholderBranding)
+          throw new Error(
+            `Printing is blocked: the approved ${brand.name} logo has not been installed. Staff: add the logo files, or allow placeholder branding in Admin › Brand.`,
+          );
         const image = await renderCard(design, layout, meta, settings.printer.format);
         const outcome = await runPrint({
           printer: settings.printer,
@@ -59,7 +68,7 @@ export function Printing() {
           jobKey: s.cardId,
           attempt: p.attempts,
           image,
-          simulate: devMode && dev.printOutcome !== "real" ? dev.printOutcome : null,
+          simulate,
           onStatus: (status, jobId) => dispatch({ type: "PRINT_PROGRESS", status, jobId }),
         });
         if (outcome === "needs-confirmation") dispatch({ type: "PRINT_PROGRESS", status: "awaiting-confirmation" });
@@ -79,23 +88,23 @@ export function Printing() {
   const cardW = layout.width * scale;
   const cardH = layout.height * scale;
 
+  const heading = (t: string, cls = "") => <h1 className={`display leading-[1.02] ${cls}`}>{t}</h1>;
+
   if (p.status === "failed")
     return (
-      <div className="screen-in flex h-full flex-col items-center justify-center gap-[3vh] bg-butter text-center" data-testid="print-failed">
-        <Logo size="text-xl" />
-        <h1 className="display text-[9vh] leading-[0.9]">
-          Uh oh!
-          <br />
-          <span className="editorial normal-case text-cherry">The printer needs a hand.</span>
-        </h1>
-        <p className="max-w-[50vw] text-[2.6vh] font-bold">Don't worry, your card is safe. Please ask a team member to help.</p>
-        <p className="text-[1.8vh] opacity-60" data-testid="print-error">{p.error}</p>
+      <div className={`screen-in flex h-full flex-col items-center justify-center gap-[3vh] px-[10vw] text-center ${calm ? "bg-bg" : "bg-butter"}`} data-testid="print-failed">
+        <Logo size="text-[max(14px,2vh)]" />
+        {heading(copy.failedTitle, "text-[min(7.6vh,4.4vw)]")}
+        <p className={`max-w-[50vw] text-[max(14px,2.2vh)] ${calm ? "text-muted" : "font-bold"}`}>{copy.failedBody}</p>
+        <p className="max-w-[60vw] text-[max(11px,1.6vh)] opacity-60" data-testid="print-error">
+          {p.error}
+        </p>
         <div className="flex gap-6">
-          <BigButton color="cherry" onClick={retry.request} testId="print-retry">
-            Retry print
+          <BigButton color={calm ? "primary" : "cherry"} className={calm ? "py-[2.4vh] text-[max(13px,1.9vh)]" : ""} onClick={retry.request} testId="print-retry">
+            {copy.retry}
           </BigButton>
-          <BigButton color="cream" onClick={() => dispatch({ type: "PRINT_BACK_TO_PREVIEW" })} testId="print-back">
-            See my card
+          <BigButton color={calm ? "secondary" : "cream"} className={calm ? "py-[2.4vh] text-[max(13px,1.9vh)]" : ""} onClick={() => dispatch({ type: "PRINT_BACK_TO_PREVIEW" })} testId="print-back">
+            {copy.seeCard}
           </BigButton>
         </div>
         {retry.pad}
@@ -104,28 +113,37 @@ export function Printing() {
 
   if (p.status === "awaiting-confirmation")
     return (
-      <div className="screen-in flex h-full flex-col items-center justify-center gap-[4vh] bg-blush text-center" data-testid="print-confirm">
-        <h1 className="display text-[8vh] leading-[0.9]">
-          Did your card
-          <br />
-          <span className="editorial normal-case text-cherry">come out?</span>
-        </h1>
-        <p className="text-[2.2vh] font-bold opacity-70">
-          {settings.printer.mode === "download" ? "The print file was exported." : "The card was sent through the system print dialog."} Please check the printer.
+      <div className={`screen-in flex h-full flex-col items-center justify-center gap-[4vh] px-[10vw] text-center ${calm ? "bg-sand" : "bg-blush"}`} data-testid="print-confirm">
+        {heading(copy.confirmTitle, "text-[min(7.6vh,4.4vw)]")}
+        <p className={`text-[max(13px,2vh)] ${calm ? "text-muted" : "font-bold opacity-70"}`}>
+          {settings.printer.mode === "download" ? "The print file was exported." : "The card was sent through the system print dialog."} {copy.confirmBody}
         </p>
         <div className="flex gap-6">
-          <BigButton color="mint" onClick={() => { sfx.success(); dispatch({ type: "PRINT_SUCCEEDED" }); }} testId="print-yes">
-            Yes, got it!
+          <BigButton
+            color={calm ? "primary" : "mint"}
+            className={calm ? "py-[2.4vh] text-[max(13px,1.9vh)]" : ""}
+            onClick={() => {
+              sfx.success();
+              dispatch({ type: "PRINT_SUCCEEDED" });
+            }}
+            testId="print-yes"
+          >
+            {copy.confirmYes}
           </BigButton>
-          <BigButton color="cream" onClick={() => dispatch({ type: "PRINT_FAILED", error: "Card did not come out of the printer" })} testId="print-no">
-            No, it didn't
+          <BigButton
+            color={calm ? "secondary" : "cream"}
+            className={calm ? "py-[2.4vh] text-[max(13px,1.9vh)]" : ""}
+            onClick={() => dispatch({ type: "PRINT_FAILED", error: "Card did not come out of the printer" })}
+            testId="print-no"
+          >
+            {copy.confirmNo}
           </BigButton>
         </div>
       </div>
     );
 
   return (
-    <div className="screen-in flex h-full flex-col items-center justify-center gap-[3vh] bg-bubblegum" data-testid="printing">
+    <div className={`screen-in flex h-full flex-col items-center justify-center gap-[3vh] ${calm ? "bg-bg" : "bg-bubblegum"}`} data-testid="printing">
       {devMode && dev.printOutcome !== "real" && (
         <div className="fixed left-0 right-0 top-0 bg-[repeating-linear-gradient(45deg,#ffe98a,#ffe98a_20px,#1b0f14_20px,#1b0f14_40px)] py-2 text-center">
           <span className="rounded bg-cream px-3 py-1 font-black">DEV SIMULATION · nothing is being printed</span>
@@ -133,30 +151,33 @@ export function Printing() {
       )}
       {/* printer */}
       <div className="relative flex flex-col items-center">
-        <div className="relative z-10 flex h-[16vh] w-[44vh] items-end justify-center rounded-t-[30px] rounded-b-[14px] border-[5px] border-ink bg-cream shadow-[0_10px_0_#1b0f14]">
-          <div className="absolute left-6 top-5 flex gap-2">
-            <span className="h-4 w-4 animate-pulse rounded-full bg-mint" />
-            <span className="h-4 w-4 rounded-full bg-butter" />
+        {calm ? (
+          <div className="relative z-10 flex h-[9vh] w-[44vh] items-end justify-center rounded-[4px] bg-ink">
+            <span className="absolute left-5 top-[2vh] h-1.5 w-1.5 rounded-full bg-olive" />
+            <div className="mb-[1.6vh] h-[6px] rounded-full bg-black/70" style={{ width: cardW + 24 }} />
           </div>
-          <Star className="spin-slow absolute right-6 top-4 h-8 w-8 text-cherry" />
-          <div className="mb-4 h-4 rounded-full bg-ink" style={{ width: cardW + 24 }} />
-        </div>
-        <div className="relative -mt-[2.6vh] overflow-hidden" style={{ width: cardW + 10, height: cardH + 10 }}>
+        ) : (
+          <div className="relative z-10 flex h-[16vh] w-[44vh] items-end justify-center rounded-t-[30px] rounded-b-[14px] border-[5px] border-ink bg-cream shadow-[0_10px_0_#1b0f14]">
+            <div className="absolute left-6 top-5 flex gap-2">
+              <span className="h-4 w-4 animate-pulse rounded-full bg-mint" />
+              <span className="h-4 w-4 rounded-full bg-butter" />
+            </div>
+            <Star className="spin-slow absolute right-6 top-4 h-8 w-8 text-cherry" />
+            <div className="mb-4 h-4 rounded-full bg-ink" style={{ width: cardW + 24 }} />
+          </div>
+        )}
+        <div className={`relative overflow-hidden ${calm ? "-mt-[1.6vh]" : "-mt-[2.6vh]"}`} style={{ width: cardW + 10, height: cardH + 10 }}>
           <div
             className="mx-auto overflow-hidden card-shadow"
-            style={{ width: cardW, height: cardH, borderRadius: layout.corner * scale, animation: "print-out 5.5s cubic-bezier(.4,.1,.3,1) both" }}
+            style={{ width: cardW, height: cardH, borderRadius: layout.corner * scale, animation: `print-out ${calm ? "7s" : "5.5s"} cubic-bezier(.4,.1,.3,1) both` }}
           >
             <CardStage design={design} layout={layout} meta={meta} scale={scale} mode="view" />
           </div>
         </div>
       </div>
-      <h1 className="display text-center text-[6vh] leading-[0.95]">
-        A little masterpiece
-        <br />
-        <span className="editorial normal-case">is on its way…</span>
-      </h1>
-      <p className="text-[2vh] font-bold opacity-70" data-testid="print-status">
-        {p.status === "rendering" ? "Getting your card ready" : p.status === "submitting" ? "Sending to the printer" : "Printing"}
+      {heading(copy.title, "text-center text-[min(6.4vh,3.8vw)]")}
+      <p className={`text-[max(12px,1.8vh)] ${calm ? "eyebrow text-muted" : "font-bold opacity-70"}`} data-testid="print-status">
+        {p.status === "rendering" ? copy.steps.rendering : p.status === "submitting" ? copy.steps.submitting : copy.steps.printing}
       </p>
     </div>
   );

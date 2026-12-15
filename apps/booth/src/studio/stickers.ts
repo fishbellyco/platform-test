@@ -20,7 +20,7 @@ export type StickerPart =
 export interface StickerDef {
   id: string;
   name: string;
-  category: "cute" | "glam" | "doodle" | "words" | "fishbelly";
+  category: "cute" | "glam" | "doodle" | "words" | "fishbelly" | "brand" | "chic" | "playful" | "life-moments";
   /** box size in units; width is always 100 */
   h: number;
   parts: StickerPart[];
@@ -362,7 +362,10 @@ export function drawSticker(ctx: CanvasRenderingContext2D, def: StickerDef, widt
         img.src = p.image;
         imgCache.set(p.image, img);
       }
-      if (img.complete && img.naturalWidth) ctx.drawImage(img, 0, 0, 100, h);
+      if (img.complete && img.naturalWidth) {
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, 100, h);
+      }
       else img.addEventListener("load", () => onAsset?.(), { once: true });
     }
   }

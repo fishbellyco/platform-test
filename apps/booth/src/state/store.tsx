@@ -1,9 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { initialState, reducer, type Action, type AppState } from "./machine";
 import { loadSettings, saveSettings, type Settings } from "../config/settings";
 import { cardLayout, type CardLayout } from "../config/card";
 import { bump, log } from "../lib/log";
 import { configureSound } from "../lib/sound";
+import { applyBrandToDocument, brandById, setActiveBrand, type BrandTheme } from "../brands";
 
 /**
  * Photos live only in memory as object URLs for the active session.
@@ -40,6 +41,8 @@ interface Store {
   settings: Settings;
   updateSettings: (fn: (s: Settings) => Settings) => void;
   layout: CardLayout;
+  /** active partner theme */
+  brand: BrandTheme;
   devMode: boolean;
   dev: DevSim;
   setDev: (p: Partial<DevSim>) => void;
@@ -104,6 +107,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const setDev = useCallback((p: Partial<DevSim>) => setDevState((d) => ({ ...d, ...p })), []);
   const devMode = settings.devMode || devFromUrl();
   const layout = useMemo(() => cardLayout(settings.card), [settings.card]);
+  const brand = useMemo(() => brandById(settings.brandId), [settings.brandId]);
+  // renderers read the active theme synchronously, so set it before children render
+  setActiveBrand(brand);
+  useLayoutEffect(() => applyBrandToDocument(brand), [brand]);
 
   // Dev simulations never leak into customer mode.
   useEffect(() => {
@@ -111,8 +118,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [devMode]);
 
   const value = useMemo(
-    () => ({ state, dispatch, settings, updateSettings, layout, devMode, dev, setDev, adminOpen, setAdminOpen }),
-    [state, dispatch, settings, updateSettings, layout, devMode, dev, setDev, adminOpen],
+    () => ({ state, dispatch, settings, updateSettings, layout, brand, devMode, dev, setDev, adminOpen, setAdminOpen }),
+    [state, dispatch, settings, updateSettings, layout, brand, devMode, dev, setDev, adminOpen],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

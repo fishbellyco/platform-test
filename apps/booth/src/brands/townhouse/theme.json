@@ -1,0 +1,26 @@
+{
+  "status": "provisional",
+  "colors": {
+    "background": "#F7F4EF",
+    "surface": "#FFFFFF",
+    "ink": "#242321",
+    "muted": "#625D56",
+    "line": "#D8D0C6",
+    "sand": "#E8DED2",
+    "accent": "#742C3B",
+    "blush": "#E8C9C8",
+    "olive": "#59654D",
+    "error": "#A32938"
+  },
+  "fonts": {
+    "serif": "Georgia, serif",
+    "sans": "Arial, sans-serif"
+  },
+  "logo": {
+    "dark": null,
+    "light": null,
+    "approvedAssetsMissing": true,
+    "_note": "Put approved files in public/brands/townhouse/ and set e.g. \"/brands/townhouse/logo-dark.svg\"; then set approvedAssetsMissing to false."
+  },
+  "_source": "Townhouse x Fishbelly asset kit (curated sticker update). Stickers: public/brands/townhouse/sticker-manifest.json. Frames follow docs/brands/townhouse/FRAME_OVERVIEW.jpg (see frames.ts)."
+}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SWATCHES } from "../studio/frames";
+import { activeBrand } from "../brands";
 
 function hsvToHex(h: number, s: number, v: number) {
   const f = (n: number) => {
@@ -49,7 +49,7 @@ export function ColorPicker({ value, onChange, onCommit }: { value: string; onCh
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        {SWATCHES.map((c) => (
+        {activeBrand().swatches.map((c) => (
           <button
             key={c}
             type="button"
@@ -58,7 +58,7 @@ export function ColorPicker({ value, onChange, onCommit }: { value: string; onCh
               onChange(c);
               onCommit?.();
             }}
-            className={`h-[clamp(32px,4.6vh,44px)] w-[clamp(32px,4.6vh,44px)] rounded-full border-[3px] ${value.toLowerCase() === c ? "scale-110 border-cobalt ring-4 ring-cobalt/30" : "border-ink"}`}
+            className={`h-[clamp(32px,4.6vh,44px)] w-[clamp(32px,4.6vh,44px)] rounded-full border-[length:var(--chip-border)] ${value.toLowerCase() === c.toLowerCase() ? "scale-110 border-cobalt ring-4 ring-cobalt/30" : "border-ink"}`}
             style={{ background: c }}
             aria-label={c}
             data-testid={`swatch-${c.slice(1)}`}
@@ -67,7 +67,7 @@ export function ColorPicker({ value, onChange, onCommit }: { value: string; onCh
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="h-[clamp(32px,4.6vh,44px)] rounded-full border-[3px] border-ink px-3 text-sm font-black uppercase"
+          className="h-[clamp(32px,4.6vh,44px)] rounded-full border-[length:var(--chip-border)] border-ink px-3 text-sm font-black uppercase"
           style={{ background: "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)" }}
           data-testid="custom-colour"
         >

@@ -1,4 +1,6 @@
-# FISHBELLY ★ NAIL CLUB — nail photo booth
+# Nail photo booth — Townhouse, Powered by Fishbelly
+
+The booth runs as **Townhouse** (the salon partner) with a small "Powered by Fishbelly" credit on the welcome and completion screens. The original FISHBELLY ★ NAIL CLUB look is still available as a second theme (Admin › Partner brand).
 
 A touchscreen, landscape kiosk app for salons. A customer picks one or two hands and a pose, matches their hands to a dotted outline under an overhead camera, gets an automatic 3-second countdown, decorates the photo on a credit-card-sized collectible (54 × 85.6 mm), and prints it.
 
@@ -61,6 +63,43 @@ Open `http://localhost:5173/?dev=1`, or turn on *Development mode* in admin. A s
 - printer outcome: configured printer, simulated failure, or simulated success. A simulated success is labelled *DEV SIMULATION · nothing was printed* and is not counted as a print.
 - export the card as PNG or JPEG
 
+## Partner themes
+
+Everything brand-specific lives in `src/brands/`: one folder per salon partner, listed in `src/brands/index.ts`. A theme (`BrandTheme` in `src/brands/types.ts`) sets:
+
+- logo files and placeholder text;
+- the attribution line;
+- colours, fonts and button style (as CSS variables);
+- calm or playful motion;
+- all customer-facing copy;
+- frames, stickers and swatches;
+- pose-outline colours;
+- the card ID prefix and the captured photo's aspect.
+
+Screens, the card renderer and the print path only read the active theme. To add a salon, copy `src/brands/townhouse/`, change it, and add it to `BRANDS`. Staff choose the brand in Admin › Partner brand.
+
+Townhouse (`src/brands/townhouse/`):
+
+- **Theme values** come from `theme.json`, out of the Townhouse × Fishbelly asset kit. The kit's documents are in `docs/brands/townhouse/`.
+- **12 frames** (`frames.ts`) are vector recreations of `docs/brands/townhouse/FRAME_OVERVIEW.jpg`, drawn on a 638 × 1011 grid and scaled to the card:
+  - each has its own photo window (rectangle, oval or quatrefoil);
+  - the Townhouse logo, date and card number sit on a locked layer above the customer's stickers and text.
+- **49 PNG stickers** (`public/brands/townhouse/stickers/`, listed in `sticker-manifest.json` and `stickers.ts`):
+  - grouped as Chic, Playful and Life moments;
+  - drawn exactly as supplied: original proportions and transparency, with no added borders or shadows.
+- **Photos are captured in portrait** (4:5).
+
+**Missing approved assets** (also listed in Admin › Partner brand):
+
+- The approved Townhouse logo is missing. The kit has no logo files, so a clearly labelled "LOGO PLACEHOLDER" is shown instead.
+  - Real prints are **blocked** while the placeholder is in use. The customer sees a "We couldn't print your card" screen; staff see the reason.
+  - Dev-mode simulations still work. Admin › Partner brand › "Print with placeholder logo" allows internal test prints.
+  - To install the logo: put `logo-dark.svg` (for light backgrounds) and `logo-light.svg` (for dark backgrounds) in `public/brands/townhouse/`. In `src/brands/townhouse/theme.json`, set `logo.dark` / `logo.light` to `/brands/townhouse/logo-dark.svg` / `/brands/townhouse/logo-light.svg` and set `approvedAssetsMissing` to `false`.
+- Licensed Townhouse fonts are missing; the kit's Georgia / Arial are used.
+- The palette, frames, stickers and copy are all provisional until Townhouse approves them.
+- The "Townhouse Wordmark" sticker is illustrative artwork from the kit and must be replaced before launch.
+- The Bridal Bouquet, Baby Bottle and Croissant sticker PNGs contain stray fragments from their source sheets. They are used as supplied.
+
 ## How it works
 
 | Path | What |
@@ -68,7 +107,7 @@ Open `http://localhost:5173/?dev=1`, or turn on *Development mode* in admin. A s
 | `src/state/machine.ts` | The session state machine (a pure reducer): welcome → hands → pose → camera → review → studio → preview → printing → done. Retake limits, the deadline-based studio timer (going back never extends it), print states, and a reset that is refused while a print is active. |
 | `src/poses/` | The 8 poses: reference photos, MediaPipe landmarks, dotted outlines (`poseData.ts`, generated) and per-pose tolerances. One-hand poses have mirrored versions. |
 | `src/vision/` | Hand tracking (with padded re-detection for hands that fill the frame), pose matching and feedback messages, and the auto-capture controller (hold steady → countdown → cancel if hands move away → capture). |
-| `src/studio/` | Card design model with undo/redo, 15 frames, vector stickers, and the Konva `CardStage` used for editing, previews and the print render. |
+| `src/studio/` | Card design model with undo/redo, frame and sticker drawing (the Fishbelly theme's 15 frames and vector stickers), and the Konva `CardStage` used for editing, previews and the print render. |
 | `src/print/`, `print-service/` | Print client and the local print service. |
 | `src/admin/` | Admin panel, dev panel, pose lab. |
 | `scripts/detect_landmarks.py`, `scripts/segment_outlines.py` | Regenerate `src/poses/poseData.ts` from `public/poses/*.jpg` (Python, `mediapipe`, `opencv-python`). |

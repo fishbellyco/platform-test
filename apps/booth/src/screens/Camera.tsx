@@ -7,7 +7,7 @@ import { CameraError, captureFrame, drawFrame, openCamera, stopStream, type Fram
 import { DETECTION_PADS, detectVideo, HAND_EDGES, loadTracker, padFrame, unpad } from "../vision/handTracker";
 import { matchPose, palmCenters, FEEDBACK_TEXT, type MatchResult, type Feedback } from "../vision/poseMatch";
 import { AutoCapture, type AutoCaptureState } from "../vision/autoCapture";
-import { BackButton, BigButton, ChipButton, PoseOverlay, Burst, type OverlayState } from "../components/ui";
+import { BackButton, BigButton, ChipButton, PoseOverlay, Burst, Logo, Progress, TextButton, type OverlayState } from "../components/ui";
 import { sfx } from "../lib/sound";
 import { log } from "../lib/log";
 import { randomId } from "../lib/hooks";
@@ -27,10 +27,12 @@ const DETECT_SIZE = 480;
 const DETECT_INTERVAL = 60;
 
 export function CameraScreen() {
-  const { state, dispatch, settings, layout, dev, devMode } = useStore();
+  const { state, dispatch, settings, layout, dev, devMode, brand } = useStore();
+  const copy = brand.copy.camera;
+  const calm = brand.motion === "calm";
   const session = state.session!;
   const pose = useMemo(() => resolvePose(session.poseId!, settings), [session.poseId, settings.poses]); // eslint-disable-line react-hooks/exhaustive-deps
-  const aspect = captureAspect(layout);
+  const aspect = captureAspect(layout, brand.photoAspect);
   const cam = settings.camera;
   const det = settings.detection;
   const finalShot = settings.timing.maxRetakes > 0 && session.retakesUsed === settings.timing.maxRetakes;
@@ -307,23 +309,27 @@ export function CameraScreen() {
   const counting = ac?.phase === "countdown" || ac?.phase === "capture";
   const msg =
     trackerStatus === "failed"
-      ? "Tap SNAP when you're ready"
+      ? copy.noDetector
       : counting
         ? FEEDBACK_TEXT.hold
         : feedback === "cancelled"
-          ? "Oops! Hold that pose"
+          ? copy.cancelled
           : feedback
             ? FEEDBACK_TEXT[feedback]
             : trackerStatus === "loading"
-              ? "Warming up the camera…"
+              ? copy.warming
               : FEEDBACK_TEXT[pose.hands === "one" ? "show-one" : "show-two"];
+  const overlayColors = settings.overlay.brandColors ? { ...settings.overlay, ...brand.overlay } : settings.overlay;
+  const statusTone = counting || overlay === "match" ? "match" : overlay === "near" ? "near" : "idle";
+  const toneColor = statusTone === "match" ? overlayColors.matchColor : statusTone === "near" ? overlayColors.nearColor : overlayColors.color;
+  const back = { label: session.photos.length ? copy.myPhotos : copy.changePose, onClick: () => dispatch({ type: "BACK" }) };
 
   return (
-    <div className="screen-in flex h-full bg-ink text-cream" data-testid="camera">
+    <div className={`screen-in flex h-full ${calm ? "bg-dark text-on-dark" : "bg-ink text-cream"}`} data-testid="camera">
       <video ref={videoRef} className="hidden" playsInline muted />
       <div className="flex h-full flex-1 items-center justify-center p-[2vh]">
         <div
-          className="relative h-[96vh] max-w-full overflow-hidden rounded-[32px] border-[5px] border-cream bg-black"
+          className={`relative h-[96vh] max-w-full overflow-hidden bg-black ${calm ? "rounded-[3px]" : "rounded-[32px] border-[5px] border-cream"}`}
           style={{ aspectRatio: aspect }}
         >
           <canvas ref={viewRef} width={viewW} height={viewH} className="absolute inset-0 h-full w-full" data-testid="camera-view" />
@@ -334,7 +340,7 @@ export function CameraScreen() {
               aspect={aspect}
               mirrored={mirrored}
               state={counting ? "match" : overlay}
-              colors={settings.overlay}
+              colors={overlayColors}
               opacity={settings.overlay.opacity}
               lineWidth={settings.overlay.lineWidth}
             />
@@ -342,48 +348,100 @@ export function CameraScreen() {
           {camStatus.kind !== "live" && <CameraProblem status={camStatus} onRetry={() => setRetry((r) => r + 1)} />}
           {counting && ac?.secondsLeft ? (
             <div key={ac.secondsLeft} className="count-pop absolute inset-0 flex items-center justify-center" data-testid="countdown">
-              <span className="display text-[34vh] text-butter [text-shadow:0_10px_0_#1b0f14]">{ac.secondsLeft}</span>
+              {calm ? (
+                <span className="display text-[30vh] leading-none text-on-dark [text-shadow:0_4px_40px_rgba(0,0,0,0.35)]">{ac.secondsLeft}</span>
+              ) : (
+                <span className="display text-[34vh] text-butter [text-shadow:0_10px_0_#1b0f14]">{ac.secondsLeft}</span>
+              )}
             </div>
           ) : null}
-          <div
-            className={`absolute left-1/2 top-5 -translate-x-1/2 rounded-full border-4 border-ink px-8 py-3 text-[2.4vh] font-black uppercase tracking-wide shadow-[0_6px_0_#1b0f14] transition-colors ${
-              counting || overlay === "match" ? "bg-mint text-ink" : overlay === "near" ? "bg-butter text-ink" : "bg-cream text-ink"
-            }`}
-            data-testid="feedback"
-          >
-            {msg}
-          </div>
+          {calm ? (
+            <div
+              className="absolute left-1/2 top-[2.4vh] flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-[2px] bg-dark/70 px-5 py-2.5 text-[max(13px,1.8vh)] tracking-[0.04em] text-on-dark backdrop-blur-sm"
+              data-testid="feedback"
+            >
+              <span className="h-2 w-2 rounded-full transition-colors duration-500" style={{ background: toneColor }} />
+              {msg}
+            </div>
+          ) : (
+            <div
+              className={`absolute left-1/2 top-5 -translate-x-1/2 rounded-full border-4 border-ink px-8 py-3 text-[2.4vh] font-black uppercase tracking-wide shadow-[0_6px_0_#1b0f14] transition-colors ${
+                statusTone === "match" ? "bg-mint text-ink" : statusTone === "near" ? "bg-butter text-ink" : "bg-cream text-ink"
+              }`}
+              data-testid="feedback"
+            >
+              {msg}
+            </div>
+          )}
           {flash && <div className="flash absolute inset-0 bg-white" />}
         </div>
       </div>
-      <aside className="flex w-[30vw] flex-col gap-[2.4vh] py-[3vh] pr-[2.5vw]">
-        <BackButton
-          onClick={() => dispatch({ type: "BACK" })}
-          label={session.photos.length ? "My photos" : "Change pose"}
-        />
-        {finalShot && (
-          <div className="wiggle rounded-3xl border-4 border-ink bg-cherry px-5 py-4 text-center text-cream" data-testid="final-shot">
-            <div className="display text-[3.2vh]">One last shot!</div>
-            <div className="editorial text-[2.6vh]">Make it count.</div>
+      <aside className={`flex w-[30vw] flex-col py-[3vh] pr-[2.5vw] ${calm ? "gap-[2.2vh]" : "gap-[2.4vh]"}`}>
+        {calm ? (
+          <div className="flex items-center justify-between">
+            <TextButton onClick={back.onClick} testId="back">
+              ←&nbsp;&nbsp;{back.label}
+            </TextButton>
+            <Progress step="camera" />
           </div>
+        ) : (
+          <BackButton onClick={back.onClick} label={back.label} />
         )}
-        <h2 className="display text-[5vh] leading-[0.95]">
-          Match your hands
-          <br />
-          <span className="editorial normal-case text-bubblegum">to the outline.</span>
-        </h2>
-        <div className="relative overflow-hidden rounded-3xl border-4 border-cream" style={{ aspectRatio: 1.25 }}>
-          <img src={pose.image} alt="" className="h-full w-full object-cover" style={{ transform: mirrored ? "scaleX(-1)" : undefined }} draggable={false} />
-          <Burst label={pose.number} className="absolute left-2 top-2 h-[8vh] w-[8vh] text-ink" />
-          <span className="editorial absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-[3px] border-ink bg-cream px-4 py-1 text-[2.6vh] text-ink">
-            {pose.name}
-          </span>
+        {finalShot &&
+          (calm ? (
+            <div className="border-l-2 border-blush py-1 pl-4" data-testid="final-shot">
+              <div className="eyebrow text-[max(10px,1.2vh)] text-blush">Final shot</div>
+              <div className="display mt-1 text-[2.8vh]">{brand.copy.review.lastShot}</div>
+            </div>
+          ) : (
+            <div className="wiggle rounded-3xl border-4 border-ink bg-cherry px-5 py-4 text-center text-cream" data-testid="final-shot">
+              <div className="display text-[3.2vh]">One last shot!</div>
+              <div className="editorial text-[2.6vh]">Make it count.</div>
+            </div>
+          ))}
+        {calm ? (
+          <div>
+            <h2 className="display text-[min(4.4vh,2.6vw)] leading-[1.1]">{copy.title}</h2>
+            <p className="mt-[1.2vh] text-[max(13px,1.7vh)] leading-relaxed opacity-70">{copy.subtitle}</p>
+          </div>
+        ) : (
+          <h2 className="display text-[5vh] leading-[0.95]">
+            Match your hands
+            <br />
+            <span className="editorial normal-case text-bubblegum">to the outline.</span>
+          </h2>
+        )}
+        <div className={calm ? "" : "relative overflow-hidden rounded-3xl border-4 border-cream"} style={calm ? undefined : { aspectRatio: 1.25 }}>
+          {calm ? (
+            <>
+              <div className="overflow-hidden" style={{ aspectRatio: 1.25 }}>
+                <img src={pose.image} alt="" className="h-full w-full object-cover opacity-90" style={{ transform: mirrored ? "scaleX(-1)" : undefined }} draggable={false} />
+              </div>
+              <div className="mt-[1vh] flex items-baseline gap-3">
+                <span className="eyebrow text-[max(10px,1.1vh)] opacity-60">{pose.number}</span>
+                <span className="display text-[2.4vh]">{pose.name}</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <img src={pose.image} alt="" className="h-full w-full object-cover" style={{ transform: mirrored ? "scaleX(-1)" : undefined }} draggable={false} />
+              <Burst label={pose.number} className="absolute left-2 top-2 h-[8vh] w-[8vh] text-ink" />
+              <span className="editorial absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-[3px] border-ink bg-cream px-4 py-1 text-[2.6vh] text-ink">
+                {pose.name}
+              </span>
+            </>
+          )}
         </div>
-        {pose.mirrorable && (
-          <ChipButton color="butter" onClick={() => setMirrored(!mirrored, true)} testId="switch-hand" className="self-start">
-            ⇆ Use my other hand
-          </ChipButton>
-        )}
+        {pose.mirrorable &&
+          (calm ? (
+            <TextButton onClick={() => setMirrored(!mirrored, true)} testId="switch-hand" className="self-start border-b border-on-dark/40 pb-1">
+              ⇆&nbsp;&nbsp;{copy.otherHand}
+            </TextButton>
+          ) : (
+            <ChipButton color="butter" onClick={() => setMirrored(!mirrored, true)} testId="switch-hand" className="self-start">
+              {copy.otherHand}
+            </ChipButton>
+          ))}
         <div className="flex-1" />
         {devMode && debug.match && (
           <div className="rounded-xl border-2 border-dashed border-butter p-2 font-mono text-[1.4vh] text-butter" data-testid="dev-metrics">
@@ -397,24 +455,28 @@ export function CameraScreen() {
           </div>
         )}
         <BigButton
-          color={showManual ? "cherry" : "cream"}
-          className={showManual ? "py-5 text-[3.6vh]" : "py-3 text-[2.4vh] opacity-80"}
+          color={calm ? (showManual ? "light" : "secondary") : showManual ? "cherry" : "cream"}
+          className={`${calm && !showManual ? "!border-on-dark/50 !text-on-dark" : ""} ${showManual ? "py-5 text-[3.6vh]" : "py-3 text-[2.4vh] opacity-80"} ${calm ? "!text-[max(13px,1.8vh)]" : ""}`}
           onClick={manualSnap}
           disabled={counting || camStatus.kind !== "live"}
           testId="manual-snap"
         >
-          {showManual ? "Snap it now" : "Snap manually"}
+          {showManual ? copy.snapNow : copy.snap}
         </BigButton>
+        {calm && <Logo size="text-[max(11px,1.4vh)]" variant="light" className="justify-center opacity-70" />}
       </aside>
     </div>
   );
 }
 
 function CameraProblem({ status, onRetry }: { status: CamStatus; onRetry: () => void }) {
+  const { brand } = useStore();
+  const copy = brand.copy.camera;
+  const calm = brand.motion === "calm";
   if (status.kind === "starting")
     return (
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="display animate-pulse text-[4vh] text-cream">Waking up the camera…</span>
+        <span className={`display text-[4vh] ${calm ? "text-on-dark opacity-80" : "animate-pulse text-cream"}`}>{copy.warming}</span>
       </div>
     );
   const err = status.kind === "error" ? status.error : "unknown";
@@ -427,12 +489,12 @@ function CameraProblem({ status, onRetry }: { status: CamStatus; onRetry: () => 
     unknown: "The camera is having a moment.",
   };
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-ink p-10 text-center" data-testid="camera-error">
-      <span className="display text-[5vh] text-bubblegum">Camera nap time</span>
+    <div className={`absolute inset-0 flex flex-col items-center justify-center gap-6 p-10 text-center ${calm ? "bg-dark text-on-dark" : "bg-ink"}`} data-testid="camera-error">
+      <span className={`display text-[5vh] ${calm ? "" : "text-bubblegum"}`}>{copy.cameraTrouble}</span>
       <span className="text-[2.6vh]">{text[err] ?? text.unknown}</span>
-      <span className="text-[2vh] opacity-70">Please ask a team member for a hand.</span>
-      <BigButton color="butter" onClick={onRetry} testId="camera-retry">
-        Try again
+      <span className="text-[2vh] opacity-70">{copy.askTeam}</span>
+      <BigButton color={calm ? "light" : "butter"} onClick={onRetry} testId="camera-retry" className={calm ? "!text-[max(13px,1.8vh)]" : ""}>
+        {copy.tryAgain}
       </BigButton>
     </div>
   );

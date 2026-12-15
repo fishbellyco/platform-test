@@ -16,12 +16,47 @@ export interface FrameDef {
   defaults: FrameColors;
   /** whether the customer can recolour it */
   colorable: boolean;
+  /** whether the accent colour is used (default true for colourable frames) */
+  accent?: boolean;
   /** colour of the header/footer branding text */
   ink: (c: FrameColors) => string;
   /** draw a cream plate behind header/footer text for legibility on busy patterns */
   plate?: boolean;
   under: (ctx: CanvasRenderingContext2D, L: CardLayout, c: FrameColors) => void;
   over?: (ctx: CanvasRenderingContext2D, L: CardLayout, c: FrameColors) => void;
+  /** photo windows (mm) when the frame has its own composition; default: the card layout's */
+  slots?: (L: CardLayout) => PhotoSlot[];
+  /**
+   * Locked top layer: logo, date and card ID. Drawn above the customer's stickers and
+   * text, so they can never cover or move it. Default: drawBranding (Fishbelly header).
+   */
+  branding?: (ctx: CanvasRenderingContext2D, L: CardLayout, c: FrameColors, meta: CardMetaLike, brand: BrandAssets) => void;
+  /** colour that fills the print bleed around the trim */
+  bleed?: (c: FrameColors) => string;
+  /** short label in the studio, e.g. "01" */
+  number?: string;
+}
+
+export interface CardMetaLike {
+  date: string;
+  cardId: string;
+  salon?: string;
+}
+
+/** Brand assets a frame needs at draw time (images are pre-loaded by the renderer). */
+export interface BrandAssets {
+  logoDark: HTMLImageElement | null;
+  logoLight: HTMLImageElement | null;
+  placeholderText: string;
+  /** the text is the brand's own wordmark, not a stand-in */
+  textIsWordmark: boolean;
+  serif: string;
+  sans: string;
+}
+
+/** The card layout as a given frame uses it (its own photo windows, if it has them). */
+export function layoutForFrame(L: CardLayout, f: FrameDef): CardLayout {
+  return f.slots ? { ...L, slots: f.slots(L) } : L;
 }
 
 export const INK = "#1b0f14";
@@ -52,6 +87,38 @@ export function luminance(hex: string) {
 export const contrastInk = (bg: string) => (luminance(bg) > 0.35 ? INK : CREAM);
 
 // ---------- helpers ----------
+
+/** Path of a photo window: rounded rect, oval or quatrefoil. */
+export function slotPath(ctx: CanvasRenderingContext2D, s: { x: number; y: number; w: number; h: number; radius?: number; shape?: PhotoSlot["shape"] }) {
+  const { x, y, w, h } = s;
+  if (s.shape === "oval") {
+    ctx.beginPath();
+    ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+    ctx.closePath();
+  } else if (s.shape === "quatrefoil") {
+    // four overlapping lobes, like the lilac frame in the overview
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const rx = w * 0.27;
+    const ry = h * 0.27;
+    ctx.beginPath();
+    const lobes: [number, number][] = [
+      [cx - w / 2 + rx, cy - h / 2 + ry],
+      [cx + w / 2 - rx, cy - h / 2 + ry],
+      [cx + w / 2 - rx, cy + h / 2 - ry],
+      [cx - w / 2 + rx, cy + h / 2 - ry],
+    ];
+    for (const [lx, ly] of lobes) {
+      ctx.moveTo(lx + rx, ly);
+      ctx.ellipse(lx, ly, rx, ry, 0, 0, Math.PI * 2);
+    }
+    ctx.rect(cx - w / 2 + rx * 0.55, cy - h / 2 + ry * 0.55, w - rx * 1.1, h - ry * 1.1);
+  } else {
+    rr(ctx, x, y, w, h, s.radius ?? 0);
+  }
+}
+
+
 
 export function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   const k = Math.max(0, Math.min(r, w / 2, h / 2));

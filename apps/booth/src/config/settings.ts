@@ -28,6 +28,8 @@ export interface Settings {
   version: 1;
   adminPinHash: string;
   devMode: boolean;
+  /** active partner theme (see src/brands) */
+  brandId: string;
   camera: {
     deviceId: string | null;
     width: number;
@@ -56,6 +58,8 @@ export interface Settings {
     manualFallbackAfterSec: number;
   };
   overlay: {
+    /** use the active brand's overlay colours instead of the ones below */
+    brandColors: boolean;
     color: string;
     nearColor: string;
     matchColor: string;
@@ -80,6 +84,11 @@ export interface Settings {
     format: "png" | "jpeg";
     retryRequiresPin: boolean;
     jobTimeoutSec: number;
+    /**
+     * Partner themes whose approved logo is missing render a labelled placeholder.
+     * Such cards are refused by real printers unless staff allow it (test prints only).
+     */
+    allowPlaceholderBranding: boolean;
   };
   card: {
     widthMm: number;
@@ -120,6 +129,7 @@ export function defaultSettings(): Settings {
     version: 1,
     adminPinHash: hashPin(DEFAULT_PIN),
     devMode: false,
+    brandId: "townhouse",
     camera: { deviceId: null, width: 3840, height: 2160, rotation: 0, mirror: false, zoom: 1, offsetX: 0, offsetY: 0 },
     detection: {
       minDetectionConfidence: 0.4,
@@ -131,7 +141,7 @@ export function defaultSettings(): Settings {
       cancelFactor: 1.6,
       manualFallbackAfterSec: 12,
     },
-    overlay: { color: "#fff8e7", nearColor: "#ffe98a", matchColor: "#32e0a0", opacity: 0.9, lineWidth: 7 },
+    overlay: { brandColors: true, color: "#fff8e7", nearColor: "#ffe98a", matchColor: "#32e0a0", opacity: 0.9, lineWidth: 7 },
     poses: {},
     timing: {
       countdownSec: 3,
@@ -150,6 +160,7 @@ export function defaultSettings(): Settings {
       format: "png",
       retryRequiresPin: true,
       jobTimeoutSec: 120,
+      allowPlaceholderBranding: false,
     },
     card: { widthMm: 54, heightMm: 85.6, dpi: 300, bleedMm: 1.5, safeMm: 3, cornerMm: 3 },
     sound: { enabled: true, volume: 0.6 },

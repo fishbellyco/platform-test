@@ -1,11 +1,13 @@
 import { useStore } from "../state/store";
 import { isFinalRetakeNext, retakesLeft } from "../state/machine";
-import { BigButton, Confetti, Logo, Star } from "../components/ui";
-import { DEFAULT_FRAME, FRAME_BY_ID, FRAMES } from "../studio/frames";
+import { BigButton, Confetti, TopBar } from "../components/ui";
+import { frameFor } from "../brands";
 import { sfx } from "../lib/sound";
 
 export function Review() {
-  const { state, dispatch, settings } = useStore();
+  const { state, dispatch, settings, brand } = useStore();
+  const copy = brand.copy.review;
+  const calm = brand.motion === "calm";
   const s = state.session!;
   const max = settings.timing.maxRetakes;
   const left = retakesLeft(s, max);
@@ -16,81 +18,83 @@ export function Review() {
   const approve = () => {
     sfx.success();
     const off = settings.library.disabledFrames;
-    const frameId = !off.includes(DEFAULT_FRAME) ? DEFAULT_FRAME : (FRAMES.find((f) => !off.includes(f.id))?.id ?? DEFAULT_FRAME);
+    const frameId = !off.includes(brand.defaultFrame) ? brand.defaultFrame : (brand.frames.find((f) => !off.includes(f.id))?.id ?? brand.defaultFrame);
     dispatch({
       type: "APPROVE",
       now: Date.now(),
       studioMs: settings.timing.studioSec * 1000,
       frameId,
-      frameColors: FRAME_BY_ID[frameId].defaults,
+      frameColors: frameFor(frameId, brand).defaults,
     });
   };
 
   return (
-    <div className="screen-in relative flex h-full bg-butter" data-testid="review">
+    <div className={`screen-in relative flex h-full flex-col px-[4vw] py-[3.5vh] ${calm ? "bg-bg" : "bg-butter"}`} data-testid="review">
       <Confetti seed={21} count={10} />
-      <div className="relative z-10 flex flex-1 items-center justify-center p-[3vh]">
-        <div className="pop-in relative rotate-[-2deg] rounded-[18px] border-[5px] border-ink bg-cream p-[1.6vh] pb-[7vh] card-shadow">
-          <img
-            key={photo.id}
-            src={photo.url}
-            alt="Your photo"
-            className="h-[76vh] max-w-[54vw] rounded-[10px] object-contain"
-            style={{ aspectRatio: photo.width / photo.height }}
-            draggable={false}
-            data-testid="review-photo"
-          />
-          <span className="editorial absolute bottom-[1.4vh] left-0 right-0 text-center text-[3.4vh]">
-            shot {sel + 1} of {s.photos.length}
-          </span>
+      <TopBar step="review" />
+      <div className="relative z-10 flex min-h-0 flex-1">
+        <div className="flex flex-1 items-center justify-center">
+          <figure className={`pop-in relative bg-surface p-[1.4vh] pb-[6vh] card-shadow ${calm ? "" : "rotate-[-2deg] rounded-[18px] border-[5px] border-ink"}`}>
+            <img
+              key={photo.id}
+              src={photo.url}
+              alt="Your photo"
+              className={`h-[68vh] max-w-[50vw] object-contain ${calm ? "" : "rounded-[10px]"}`}
+              style={{ aspectRatio: photo.width / photo.height }}
+              draggable={false}
+              data-testid="review-photo"
+            />
+            <figcaption className={`absolute bottom-[1.6vh] left-0 right-0 text-center ${calm ? "eyebrow text-[max(10px,1.2vh)] text-muted" : "editorial text-[3.4vh]"}`}>
+              {copy.shotOf(sel + 1, s.photos.length)}
+            </figcaption>
+          </figure>
         </div>
+        <aside className="flex w-[36vw] flex-col justify-center gap-[2.6vh]">
+          <h1 className="display text-[min(8vh,4.6vw)] leading-[1.02]">{copy.title}</h1>
+          {warn && (
+            <div className={calm ? "border-l-2 border-accent py-1 pl-4" : "wiggle rounded-3xl border-4 border-ink bg-cherry px-5 py-3 text-center text-cream"} data-testid="last-warning">
+              <span className={calm ? "editorial text-[2.8vh] text-accent" : "display text-[3vh]"}>{copy.lastShot}</span>
+            </div>
+          )}
+          <BigButton color={calm ? "primary" : "cherry"} className={calm ? "py-[2.6vh] text-[max(14px,2vh)]" : "py-6 text-[5vh]"} onClick={approve} testId="love-it">
+            {copy.love}
+          </BigButton>
+          <BigButton
+            color={calm ? "secondary" : "cream"}
+            className={calm ? "py-[2.2vh] text-[max(13px,1.8vh)]" : "py-4 text-[3.4vh]"}
+            disabled={left === 0}
+            onClick={() => dispatch({ type: "RETAKE", maxRetakes: max })}
+            testId="retake"
+          >
+            {left === 0 ? copy.noRetakes : copy.retake}
+          </BigButton>
+          <div className={`text-center ${calm ? "text-[max(12px,1.6vh)] text-muted" : "text-[2.4vh] font-bold"}`} data-testid="retakes-left">
+            {left === 0 ? copy.pickFavourite : copy.retakesLeft(left)}
+          </div>
+          {s.photos.length > 1 && (
+            <div className="flex justify-center gap-3" data-testid="photo-strip">
+              {s.photos.map((p, i) => (
+                <button
+                  key={p.id}
+                  onClick={() => {
+                    sfx.tap();
+                    dispatch({ type: "SELECT_PHOTO", index: i });
+                  }}
+                  className={`h-[11vh] overflow-hidden transition-all duration-300 ${
+                    calm
+                      ? `border ${i === sel ? "border-ink opacity-100" : "border-transparent opacity-55"}`
+                      : `rounded-xl border-4 ${i === sel ? "scale-110 border-cherry" : "border-ink opacity-70"}`
+                  }`}
+                  style={{ aspectRatio: p.width / p.height }}
+                  data-testid={`thumb-${i}`}
+                >
+                  <img src={p.url} alt="" className="h-full w-full object-cover" draggable={false} />
+                </button>
+              ))}
+            </div>
+          )}
+        </aside>
       </div>
-      <aside className="relative z-10 flex w-[38vw] flex-col justify-center gap-[3vh] pr-[4vw]">
-        <Logo size="text-xl" />
-        <h1 className="display text-[9vh] leading-[0.9]">
-          Love your
-          <br />
-          <span className="editorial normal-case text-cherry">shot?</span>
-        </h1>
-        <BigButton color="cherry" className="py-6 text-[5vh]" onClick={approve} testId="love-it">
-          Love it! <Star className="inline h-[4vh] w-[4vh] align-[-0.4vh]" />
-        </BigButton>
-        <BigButton
-          color="cream"
-          className="py-4 text-[3.4vh]"
-          disabled={left === 0}
-          onClick={() => dispatch({ type: "RETAKE", maxRetakes: max })}
-          testId="retake"
-        >
-          {left === 0 ? "No retakes left" : "Retake"}
-        </BigButton>
-        <div className="text-center text-[2.4vh] font-bold" data-testid="retakes-left">
-          {left === 0 ? "Pick your favourite shot below" : `${left} retake${left === 1 ? "" : "s"} left`}
-        </div>
-        {warn && (
-          <div className="wiggle rounded-3xl border-4 border-ink bg-cherry px-5 py-3 text-center text-cream" data-testid="last-warning">
-            <span className="display text-[3vh]">One last shot!</span> <span className="editorial text-[2.6vh]">Make it count.</span>
-          </div>
-        )}
-        {s.photos.length > 1 && (
-          <div className="flex gap-3" data-testid="photo-strip">
-            {s.photos.map((p, i) => (
-              <button
-                key={p.id}
-                onClick={() => {
-                  sfx.tap();
-                  dispatch({ type: "SELECT_PHOTO", index: i });
-                }}
-                className={`h-[11vh] overflow-hidden rounded-xl border-4 transition-transform ${i === sel ? "scale-110 border-cherry" : "border-ink opacity-70"}`}
-                style={{ aspectRatio: p.width / p.height }}
-                data-testid={`thumb-${i}`}
-              >
-                <img src={p.url} alt="" className="h-full w-full object-cover" draggable={false} />
-              </button>
-            ))}
-          </div>
-        )}
-      </aside>
     </div>
   );
 }

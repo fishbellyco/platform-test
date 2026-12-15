@@ -1,23 +1,23 @@
-import { BackButton, Burst, Logo, PoseOverlay } from "../components/ui";
+import { PoseOverlay, TopBar } from "../components/ui";
 import { useStore } from "../state/store";
 import { REFERENCE_ASPECT } from "../poses/poses";
 import { resolvedPosesFor } from "../poses/customPose";
 import { sfx } from "../lib/sound";
 
-const TILE_BG = ["bg-butter", "bg-cobalt", "bg-cherry", "bg-cream"];
-
+/** A lookbook of the four poses for the chosen hand mode, all visible without scrolling. */
 export function PoseSelect() {
-  const { state, dispatch, settings } = useStore();
+  const { state, dispatch, settings, brand } = useStore();
   const mode = state.session?.handMode ?? "one";
   const poses = resolvedPosesFor(mode, settings).filter((p) => settings.poses[p.id]?.enabled !== false);
+  const copy = brand.copy;
   return (
-    <div className="screen-in flex h-full flex-col bg-bubblegum px-[3vw] py-[2.5vh]">
-      <header className="flex items-center justify-between">
-        <BackButton onClick={() => dispatch({ type: "BACK" })} label={mode === "one" ? "One hand" : "Two hands"} />
-        <h1 className="display text-[4.4vw]">What's your angle?</h1>
-        <Logo size="text-xl" className="w-[18vw] justify-end" />
-      </header>
-      <div className="mt-[2vh] grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-[1.6vw]">
+    <div className="screen-in flex h-full flex-col bg-bg px-[5vw] py-[3.5vh]">
+      <TopBar back={{ label: mode === "one" ? copy.hands.one : copy.hands.two, onClick: () => dispatch({ type: "BACK" }) }} step="pose" />
+      <div className="mt-[2.4vh] flex items-end justify-between gap-6">
+        <h1 className="display text-[min(4.2vw,7.6vh)]">{copy.pose.title}</h1>
+        <p className="max-w-[34vw] pb-[0.8vh] text-right text-[max(14px,1.8vh)] text-muted">{copy.pose.subtitle}</p>
+      </div>
+      <div className="mt-[2.4vh] grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-x-[2.6vw] gap-y-[2.2vh]">
         {poses.map((p, i) => (
           <button
             key={p.id}
@@ -26,25 +26,28 @@ export function PoseSelect() {
               sfx.pop();
               dispatch({ type: "CHOOSE_POSE", poseId: p.id });
             }}
-            className={`pop-in relative flex min-h-0 items-center gap-[1.4vw] overflow-hidden rounded-[28px] border-[4px] border-ink p-[1vw] ${TILE_BG[i % 4]} shadow-[0_10px_0_#1b0f14] active:translate-y-1.5 active:shadow-[0_3px_0_#1b0f14]`}
-            style={{ animationDelay: `${i * 70}ms` }}
+            className="pop-in group flex min-h-0 flex-col text-left"
+            style={{ animationDelay: `${i * 80}ms` }}
           >
-            <div className="relative h-full overflow-hidden rounded-[20px] border-[3px] border-ink" style={{ aspectRatio: REFERENCE_ASPECT }}>
-              <img src={p.image} alt="" className="h-full w-full object-cover" draggable={false} />
-              <PoseOverlay
-                pose={p}
-                aspect={REFERENCE_ASPECT}
-                mirrored={false}
-                colors={settings.overlay}
-                opacity={0.75}
-                lineWidth={5}
-                animate={false}
-              />
-              <Burst label={p.number} className="absolute left-2 top-2 h-[9vh] w-[9vh] text-ink" />
+            <div className="relative min-h-0 w-full flex-1 overflow-hidden bg-sand">
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="relative h-full max-w-full" style={{ aspectRatio: REFERENCE_ASPECT }}>
+                  <img src={p.image} alt="" className="h-full w-full object-cover transition-transform duration-700 ease-out group-active:scale-[1.02]" draggable={false} />
+                  <PoseOverlay
+                    pose={p}
+                    aspect={REFERENCE_ASPECT}
+                    mirrored={false}
+                    colors={brand.overlay}
+                    opacity={0.7}
+                    lineWidth={4}
+                    animate={false}
+                  />
+                </div>
+              </div>
             </div>
-            <div className={`flex min-w-0 flex-1 flex-col items-start gap-2 text-left ${i % 4 === 1 || i % 4 === 2 ? "text-cream" : "text-ink"}`}>
-              <span className="editorial rounded-full border-[3px] border-ink bg-cream px-4 py-1 text-[2.2vw] leading-tight text-ink">{p.name}</span>
-              <span className="text-[1.25vw] font-semibold leading-snug opacity-90">{p.description}</span>
+            <div className="mt-[1vh] flex items-baseline gap-[1vw]">
+              <span className="eyebrow text-[max(10px,1.15vh)] text-muted">{p.number}</span>
+              <span className="display text-[min(1.9vw,3.4vh)]">{p.name}</span>
             </div>
           </button>
         ))}

@@ -5,8 +5,9 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import Konva from "konva";
 import { Group, Image as KImage, Layer, Line, Rect, Shape, Stage, Text, Transformer } from "react-konva";
 import type { CardLayout } from "../config/card";
-import { drawBranding, frameFor } from "./frames";
-import { drawSticker, stickerById } from "./stickers";
+import { drawBranding, layoutForFrame, slotPath } from "./frames";
+import { drawSticker } from "./stickers";
+import { activeBrand, frameFor, stickerFor, useBrandAssets } from "../brands";
 import { STICKER_BASE_MM, TEXT_BASE_MM, type CardElement, type Design, type DesignOp, type TextElement } from "./design";
 
 export interface CardMeta {
@@ -33,10 +34,10 @@ export interface CardStageProps {
   onReady?: () => void;
 }
 
-export const FONT_SPEC = {
-  serif: { family: '"Fraunces Variable", Georgia, serif', style: "italic 700" },
-  sans: { family: '"Archivo Variable", system-ui, sans-serif', style: "900" },
-} as const;
+/** The customer's two text fonts, from the active theme. */
+export function fontSpec(font: TextElement["font"]) {
+  return activeBrand().fonts.editor[font];
+}
 
 export async function ensureFonts() {
   if (typeof document === "undefined" || !document.fonts) return;
@@ -101,10 +102,11 @@ function useFontsReady() {
 
 const measureCache = new Map<string, { w: number; h: number }>();
 export function measureText(el: Pick<TextElement, "text" | "font">) {
-  const key = `${el.font}|${el.text}`;
+  const spec = fontSpec(el.font);
+  const key = `${spec.family}|${spec.style}|${el.text}`;
   let m = measureCache.get(key);
   if (!m) {
-    const t = new Konva.Text({ text: el.text || " ", fontSize: TEXT_BASE_MM, fontFamily: FONT_SPEC[el.font].family, fontStyle: FONT_SPEC[el.font].style });
+    const t = new Konva.Text({ text: el.text || " ", fontSize: TEXT_BASE_MM, fontFamily: spec.family, fontStyle: spec.style });
     m = { w: Math.max(t.width(), 2), h: t.height() };
     t.destroy();
     measureCache.set(key, m);
@@ -115,7 +117,7 @@ export function measureText(el: Pick<TextElement, "text" | "font">) {
 /** Element size in mm at scale 1 (before rotation). */
 export function elementBox(el: CardElement) {
   if (el.kind === "text") return measureText(el);
-  const def = stickerById(el.stickerId);
+  const def = stickerFor(el.stickerId);
   return { w: STICKER_BASE_MM, h: (STICKER_BASE_MM * (def?.h ?? 100)) / 100 };
 }
 
@@ -131,10 +133,16 @@ function coverCrop(img: HTMLImageElement, w: number, h: number) {
 }
 
 export function CardStage(props: CardStageProps) {
-  const { design, layout: L, meta, scale, mode, selectedId, onSelect, onOp, showGuides, stageRef, onReady } = props;
+  const { design, layout: baseLayout, meta, scale, mode, selectedId, onSelect, onOp, showGuides, stageRef, onReady } = props;
   const edit = mode === "edit";
+  const brand = activeBrand();
+  const frame = frameFor(design.frameId, brand);
+  const L = layoutForFrame(baseLayout, frame);
   const b = mode === "print" ? L.bleed : 0;
-  const frame = frameFor(design.frameId);
+  const assets = useBrandAssets(brand);
+  const accent = brand.cssVars["--c-accent"] ?? "#2340ff";
+  const handleFill = brand.cssVars["--c-surface"] ?? "#ffe98a";
+  const handleInk = brand.cssVars["--c-ink"] ?? "#1b0f14";
   const colors = design.frameColors;
   const { imgs, ready: photosReady } = usePhotos(design.photos);
   const fontsReady = useFontsReady();
@@ -154,12 +162,12 @@ export function CardStage(props: CardStageProps) {
   }, [fontsReady]);
 
   useEffect(() => {
-    if (photosReady && fontsReady && !readyFired.current) {
+    if (photosReady && fontsReady && assets && !readyFired.current) {
       readyFired.current = true;
       // wait one frame so Konva has drawn the final state
       requestAnimationFrame(() => onReady?.());
     }
-  }, [photosReady, fontsReady, onReady]);
+  }, [photosReady, fontsReady, assets, onReady]);
 
   // attach transformer to the selected node
   useEffect(() => {
@@ -232,7 +240,14 @@ export function CardStage(props: CardStageProps) {
         <Shape
           listening={edit}
           fill="rgba(0,0,0,0)"
-          sceneFunc={(ctx) => frame.under(ctx._context, L, colors)}
+          sceneFunc={(ctx) => {
+            const c2 = ctx._context;
+            if (frame.bleed) {
+              c2.fillStyle = frame.bleed(colors);
+              c2.fillRect(-b - 1, -b - 1, L.width + b * 2 + 2, L.height + b * 2 + 2);
+            }
+            frame.under(c2, L, colors);
+          }}
           hitFunc={(ctx, shape) => {
             ctx.beginPath();
             ctx.rect(-b, -b, L.width + b * 2, L.height + b * 2);
@@ -247,18 +262,9 @@ export function CardStage(props: CardStageProps) {
             <Group
               key={i}
               listening={false}
-              clipFunc={(ctx) => {
-                const r = s.radius;
-                ctx.beginPath();
-                ctx.moveTo(s.x + r, s.y);
-                ctx.arcTo(s.x + s.w, s.y, s.x + s.w, s.y + s.h, r);
-                ctx.arcTo(s.x + s.w, s.y + s.h, s.x, s.y + s.h, r);
-                ctx.arcTo(s.x, s.y + s.h, s.x, s.y, r);
-                ctx.arcTo(s.x, s.y, s.x + s.w, s.y, r);
-                ctx.closePath();
-              }}
+              clipFunc={(ctx) => slotPath(ctx._context, s)}
             >
-              <Rect x={s.x} y={s.y} width={s.w} height={s.h} fill="#f3d7e2" />
+              <Rect x={s.x} y={s.y} width={s.w} height={s.h} fill={brand.cssVars["--c-sand"] ?? "#f3d7e2"} />
               {img && <KImage image={img} x={s.x} y={s.y} width={s.w} height={s.h} crop={coverCrop(img, s.w, s.h)} />}
             </Group>
           );
@@ -289,7 +295,15 @@ export function CardStage(props: CardStageProps) {
             bounds={{ w: L.width, h: L.height }}
           />
         ))}
-        <Shape listening={false} sceneFunc={(ctx) => drawBranding(ctx._context, L, frame, colors, meta)} />
+        {/* locked brand layer: above the customer's artwork, never selectable */}
+        <Shape
+          listening={false}
+          sceneFunc={(ctx) => {
+            if (frame.branding) {
+              if (assets) frame.branding(ctx._context, L, colors, meta, assets);
+            } else drawBranding(ctx._context, L, frame, colors, meta);
+          }}
+        />
       </Layer>
       {edit && (
         <Layer>
@@ -299,13 +313,14 @@ export function CardStage(props: CardStageProps) {
             width={L.width - L.safe * 2}
             height={L.height - L.safe * 2}
             cornerRadius={Math.max(0, L.corner - L.safe * 0.5)}
-            stroke="rgba(35,64,255,0.55)"
+            stroke={accent}
+            opacity={0.55}
             strokeWidth={0.25}
             dash={[1, 1]}
             listening={false}
           />
-          {guides.v && <Line points={[L.width / 2, 0, L.width / 2, L.height]} stroke="#2340ff" strokeWidth={0.3} dash={[1.2, 0.8]} listening={false} />}
-          {guides.h && <Line points={[0, L.height / 2, L.width, L.height / 2]} stroke="#2340ff" strokeWidth={0.3} dash={[1.2, 0.8]} listening={false} />}
+          {guides.v && <Line points={[L.width / 2, 0, L.width / 2, L.height]} stroke={accent} strokeWidth={0.3} dash={[1.2, 0.8]} listening={false} />}
+          {guides.h && <Line points={[0, L.height / 2, L.width, L.height / 2]} stroke={accent} strokeWidth={0.3} dash={[1.2, 0.8]} listening={false} />}
           <Transformer
             ref={trRef}
             keepRatio
@@ -313,14 +328,14 @@ export function CardStage(props: CardStageProps) {
             rotateEnabled
             flipEnabled={false}
             enabledAnchors={["top-left", "top-right", "bottom-left", "bottom-right"]}
-            anchorSize={34}
-            anchorCornerRadius={17}
-            anchorFill="#ffe98a"
-            anchorStroke="#1b0f14"
-            anchorStrokeWidth={3}
-            borderStroke="#2340ff"
-            borderStrokeWidth={3}
-            borderDash={[8, 6]}
+            anchorSize={32}
+            anchorCornerRadius={16}
+            anchorFill={handleFill}
+            anchorStroke={handleInk}
+            anchorStrokeWidth={brand.motion === "calm" ? 1.5 : 3}
+            borderStroke={brand.motion === "calm" ? handleInk : accent}
+            borderStrokeWidth={brand.motion === "calm" ? 1.5 : 3}
+            borderDash={brand.motion === "calm" ? [4, 4] : [8, 6]}
             rotateAnchorOffset={46}
             rotationSnaps={[0, 90, 180, 270]}
             rotationSnapTolerance={4}
@@ -386,8 +401,8 @@ function ElementNode({
           x={-box.w / 2}
           y={-box.h / 2}
           fontSize={TEXT_BASE_MM}
-          fontFamily={FONT_SPEC[el.font].family}
-          fontStyle={FONT_SPEC[el.font].style}
+          fontFamily={fontSpec(el.font).family}
+          fontStyle={fontSpec(el.font).style}
           fill={el.color}
           listening={false}
         />
@@ -395,7 +410,7 @@ function ElementNode({
         <Shape
           listening={false}
           sceneFunc={(ctx) => {
-            const def = stickerById(el.stickerId);
+            const def = stickerFor(el.stickerId);
             if (def) drawSticker(ctx._context, def, STICKER_BASE_MM, () => groupRef.current?.getLayer()?.batchDraw());
           }}
         />

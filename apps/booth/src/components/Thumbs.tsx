@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { CardLayout } from "../config/card";
-import { drawBranding, frameFor, rr } from "../studio/frames";
 import { drawSticker, type StickerDef } from "../studio/stickers";
-import { ensureFonts } from "../studio/CardStage";
+import { CardStage, ensureFonts } from "../studio/CardStage";
+import type { Design } from "../studio/design";
 
 export function StickerThumb({ def, size = 84 }: { def: StickerDef; size?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -28,6 +28,9 @@ export function StickerThumb({ def, size = 84 }: { def: StickerDef; size?: numbe
   return <canvas ref={ref} style={{ width: size, height: size }} />;
 }
 
+const THUMB_META = { date: "", cardId: "" };
+
+/** A frame option drawn by the real card renderer, so it always matches the printed card. */
 export function FrameThumb({
   frameId,
   colors,
@@ -41,47 +44,11 @@ export function FrameThumb({
   photo: string | null;
   height?: number;
 }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    let alive = true;
-    const img = new Image();
-    const draw = () => {
-      const c = ref.current;
-      if (!c || !alive) return;
-      const dpr = window.devicePixelRatio || 1;
-      const k = (height * dpr) / layout.height;
-      c.width = Math.round(layout.width * k);
-      c.height = Math.round(layout.height * k);
-      const ctx = c.getContext("2d")!;
-      ctx.setTransform(k, 0, 0, k, 0, 0);
-      const f = frameFor(frameId);
-      const L = { ...layout, bleed: 0 };
-      f.under(ctx, L, colors);
-      const s = L.slots[0];
-      ctx.save();
-      rr(ctx, s.x, s.y, s.w, s.h, s.radius);
-      ctx.clip();
-      ctx.fillStyle = "#f3d7e2";
-      ctx.fillRect(s.x, s.y, s.w, s.h);
-      if (img.complete && img.naturalWidth) {
-        const r = s.w / s.h;
-        const ir = img.naturalWidth / img.naturalHeight;
-        const cw = ir > r ? img.naturalHeight * r : img.naturalWidth;
-        const ch = ir > r ? img.naturalHeight : img.naturalWidth / r;
-        ctx.drawImage(img, (img.naturalWidth - cw) / 2, (img.naturalHeight - ch) / 2, cw, ch, s.x, s.y, s.w, s.h);
-      }
-      ctx.restore();
-      f.over?.(ctx, L, colors);
-      drawBranding(ctx, L, f, colors, { date: "", cardId: "" });
-    };
-    if (photo) {
-      img.onload = draw;
-      img.src = photo;
-    }
-    ensureFonts().then(draw);
-    return () => {
-      alive = false;
-    };
-  }, [frameId, colors, layout, photo, height]);
-  return <canvas ref={ref} style={{ height, width: (height * layout.width) / layout.height }} className="rounded-md" />;
+  const design = useMemo<Design>(() => ({ frameId, frameColors: colors, photos: [photo], elements: [] }), [frameId, colors, photo]);
+  const scale = height / layout.height;
+  return (
+    <div className="pointer-events-none overflow-hidden" style={{ height, width: layout.width * scale, borderRadius: layout.corner * scale }}>
+      <CardStage design={design} layout={layout} meta={THUMB_META} scale={scale} mode="view" />
+    </div>
+  );
 }

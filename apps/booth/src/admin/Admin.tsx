@@ -6,19 +6,21 @@ import { drawFrame, listCameras, openCamera, stopStream } from "../camera/camera
 import { POSES } from "../poses/poses";
 import { normaliseReferenceImage, outlineFromLandmarks, resolvePose } from "../poses/customPose";
 import { detectImageRobust, loadTracker } from "../vision/handTracker";
-import { PoseOverlay } from "../components/ui";
-import { FRAMES } from "../studio/frames";
-import { BUILT_IN_STICKERS, loadCustomStickers, saveCustomStickers } from "../studio/stickers";
+import { Logo, PoseOverlay } from "../components/ui";
+import { loadCustomStickers, saveCustomStickers } from "../studio/stickers";
+import { BRANDS, hasApprovedLogo } from "../brands";
 import { StickerThumb } from "../components/Thumbs";
 import { clearLog, readLog, readStats, resetStats } from "../lib/log";
 import { renderCard, downloadBlob } from "../studio/exportCard";
 import { fetchPrinters, runPrint } from "../print/printClient";
 import { isPrintActive } from "../state/machine";
 import type { Design } from "../studio/design";
+import type { BrandTheme } from "../brands/types";
 
-type Section = "camera" | "poses" | "timing" | "printer" | "card" | "library" | "general" | "logs";
+type Section = "brand" | "camera" | "poses" | "timing" | "printer" | "card" | "library" | "general" | "logs";
 
 const SECTIONS: [Section, string][] = [
+  ["brand", "Partner brand"],
   ["camera", "Camera"],
   ["poses", "Poses & detection"],
   ["timing", "Timing"],
@@ -31,7 +33,7 @@ const SECTIONS: [Section, string][] = [
 
 export function Admin() {
   const { setAdminOpen } = useStore();
-  const [section, setSection] = useState<Section>("camera");
+  const [section, setSection] = useState<Section>("brand");
   return (
     <div className="fixed inset-0 z-[55] flex bg-cream text-ink" data-testid="admin" style={{ userSelect: "text" }}>
       <nav className="flex w-64 flex-col gap-1 border-r-4 border-ink bg-ink p-3 text-cream">
@@ -52,6 +54,7 @@ export function Admin() {
         </button>
       </nav>
       <main className="flex-1 overflow-y-auto p-8" style={{ touchAction: "pan-y" }}>
+        {section === "brand" && <BrandSection />}
         {section === "camera" && <CameraSection />}
         {section === "poses" && <PosesSection />}
         {section === "timing" && <TimingSection />}
@@ -117,7 +120,7 @@ function useSet() {
 // ---------- sections ----------
 
 function CameraSection() {
-  const { settings, layout } = useStore();
+  const { settings, layout, brand } = useStore();
   const set = useSet();
   const cam = settings.camera;
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
@@ -126,7 +129,7 @@ function CameraSection() {
   const [poseId, setPoseId] = useState(POSES[0].id);
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const aspect = captureAspect(layout);
+  const aspect = captureAspect(layout, brand.photoAspect);
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -400,21 +403,23 @@ function TimingSection() {
   );
 }
 
-function testDesign(): Design {
+function testDesign(b: BrandTheme): Design {
+  const f = b.frames.find((x) => x.id === b.defaultFrame) ?? b.frames[0];
+  const st = b.stickers[0]?.id ?? "star";
   return {
-    frameId: "minimal",
-    frameColors: { primary: "#1b0f14", secondary: "#fff8e7" },
+    frameId: f.id,
+    frameColors: f.defaults,
     photos: ["/poses/double-take.jpg"],
     elements: [
-      { id: "t1", kind: "text", text: "TEST PRINT", font: "sans", color: "#e8112d", x: 27, y: 66, rotation: 0, scale: 1 },
-      { id: "t2", kind: "sticker", stickerId: "star", x: 8, y: 8, rotation: 0, scale: 0.5 },
-      { id: "t3", kind: "sticker", stickerId: "star", x: 46, y: 78, rotation: 0, scale: 0.5 },
+      { id: "t1", kind: "text", text: "TEST PRINT", font: "sans", color: b.cssVars["--c-accent"] ?? "#e8112d", x: 27, y: 66, rotation: 0, scale: 1 },
+      { id: "t2", kind: "sticker", stickerId: st, x: 8, y: 8, rotation: 0, scale: 0.5 },
+      { id: "t3", kind: "sticker", stickerId: st, x: 46, y: 78, rotation: 0, scale: 0.5 },
     ],
   };
 }
 
 function PrinterSection() {
-  const { settings, layout, devMode, dev } = useStore();
+  const { settings, layout, devMode, dev, brand } = useStore();
   const set = useSet();
   const p = settings.printer;
   const [printers, setPrinters] = useState<string[]>([]);
@@ -431,7 +436,7 @@ function PrinterSection() {
   const testPrint = async () => {
     setStatus("Rendering test card…");
     try {
-      const image = await renderCard(testDesign(), layout, { date: formatCardDate(new Date()), cardId: "TEST-PRINT" }, p.format);
+      const image = await renderCard(testDesign(brand), layout, { date: formatCardDate(new Date()), cardId: "TEST-PRINT" }, p.format);
       const outcome = await runPrint({
         printer: p,
         card: settings.card,
@@ -503,7 +508,7 @@ function PrinterSection() {
         <button
           className={btn + " bg-cream"}
           onClick={async () => {
-            const r = await renderCard(testDesign(), layout, { date: formatCardDate(new Date()), cardId: "TEST-PRINT" }, p.format);
+            const r = await renderCard(testDesign(brand), layout, { date: formatCardDate(new Date()), cardId: "TEST-PRINT" }, p.format);
             downloadBlob(r.blob, `fishbelly-test-${r.width}x${r.height}.${p.format === "png" ? "png" : "jpg"}`);
           }}
         >
@@ -549,7 +554,7 @@ function CardSection() {
 }
 
 function LibrarySection() {
-  const { settings } = useStore();
+  const { settings, brand } = useStore();
   const set = useSet();
   const lib = settings.library;
   const [custom, setCustom] = useState(loadCustomStickers);
@@ -578,7 +583,7 @@ function LibrarySection() {
     <div>
       <H>Frames</H>
       <div className="grid grid-cols-4 gap-2">
-        {FRAMES.map((f) => (
+        {brand.frames.map((f) => (
           <label key={f.id} className="flex items-center gap-2 rounded-lg border-2 border-ink/20 p-2">
             <Toggle value={!lib.disabledFrames.includes(f.id)} onChange={(on) => set("library", { disabledFrames: toggle(lib.disabledFrames, f.id, on) })} />
             {f.name}
@@ -587,7 +592,7 @@ function LibrarySection() {
       </div>
       <H>Stickers</H>
       <div className="grid grid-cols-6 gap-2">
-        {[...BUILT_IN_STICKERS, ...custom].map((s) => (
+        {[...brand.stickers, ...custom].map((s) => (
           <label key={s.id} className="flex flex-col items-center gap-1 rounded-lg border-2 border-ink/20 p-2 text-xs">
             <StickerThumb def={s} size={56} />
             <span className="flex items-center gap-1">
@@ -744,6 +749,68 @@ function LogsSection() {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function BrandSection() {
+  const { settings, updateSettings, brand } = useStore();
+  const set = useSet();
+  const approved = hasApprovedLogo(brand);
+  return (
+    <div data-testid="admin-brand-section">
+      <H>Partner brand</H>
+      <Row label="Active brand" hint="Colours, type, copy, frames, stickers and print branding">
+        <select
+          className="rounded-lg border-2 border-ink px-2 py-1"
+          value={brand.id}
+          onChange={(e) => updateSettings((s) => ({ ...s, brandId: e.target.value }))}
+          data-testid="brand-select"
+        >
+          {BRANDS.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name}
+              {b.status === "provisional" ? " (provisional)" : ""}
+            </option>
+          ))}
+        </select>
+      </Row>
+      <Row label="Logo">
+        <div className="flex items-center gap-6">
+          <div className="rounded-lg bg-white p-3">
+            <Logo size="text-lg" />
+          </div>
+          <div className="rounded-lg bg-[#1C1B19] p-3">
+            <Logo size="text-lg" variant="light" />
+          </div>
+          <span className={`font-bold ${approved ? "text-olive" : "text-error"}`} data-testid="logo-status">
+            {approved ? "Approved logo installed" : "Placeholder: approved logo files not supplied"}
+          </span>
+        </div>
+      </Row>
+      <Row
+        label="Print with placeholder logo"
+        hint="Off: real prints are blocked until the approved logo is installed (dev simulations still work). Turn on only for internal test prints."
+      >
+        <Toggle value={settings.printer.allowPlaceholderBranding} onChange={(v) => set("printer", { allowPlaceholderBranding: v })} testId="allow-placeholder" />
+      </Row>
+      <Row label="Brand colours for the pose outline" hint="Off: use the outline colours from Camera">
+        <Toggle value={settings.overlay.brandColors} onChange={(v) => set("overlay", { brandColors: v })} testId="overlay-brand-colours" />
+      </Row>
+      <H>Missing or unapproved brand assets</H>
+      {brand.missingAssets.length ? (
+        <ul className="list-disc space-y-1 pl-6" data-testid="missing-assets">
+          {brand.missingAssets.map((m) => (
+            <li key={m}>{m}</li>
+          ))}
+        </ul>
+      ) : (
+        <p>None. Everything for this brand has been supplied and approved.</p>
+      )}
+      <p className="mt-4 max-w-3xl text-sm opacity-70">
+        To install the approved logo: put the files in <code>public/brands/{brand.id}/</code>, set their paths in the brand's theme file and mark them approved.
+        See apps/booth/README.md, "Partner themes".
+      </p>
     </div>
   );
 }
