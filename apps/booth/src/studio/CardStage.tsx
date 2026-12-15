@@ -150,6 +150,8 @@ export function CardStage(props: CardStageProps) {
   const localStage = useRef<Konva.Stage>(null);
   const sRef = stageRef ?? localStage;
   const trRef = useRef<Konva.Transformer>(null);
+  // phone-sized card: smaller handles so they don't bury the design
+  const small = L.width * scale < 320;
   const artRef = useRef<Konva.Layer>(null);
   const [guides, setGuides] = useState<{ v: boolean; h: boolean }>({ v: false, h: false });
   const readyFired = useRef(false);
@@ -329,15 +331,15 @@ export function CardStage(props: CardStageProps) {
             rotateEnabled
             flipEnabled={false}
             enabledAnchors={["top-left", "top-right", "bottom-left", "bottom-right"]}
-            anchorSize={32}
-            anchorCornerRadius={16}
+            anchorSize={small ? 22 : 32}
+            anchorCornerRadius={small ? 11 : 16}
             anchorFill={handleFill}
             anchorStroke={handleInk}
             anchorStrokeWidth={brand.motion === "calm" ? 1.5 : 3}
             borderStroke={brand.motion === "calm" ? handleInk : accent}
             borderStrokeWidth={brand.motion === "calm" ? 1.5 : 3}
             borderDash={brand.motion === "calm" ? [4, 4] : [8, 6]}
-            rotateAnchorOffset={46}
+            rotateAnchorOffset={small ? 30 : 46}
             rotationSnaps={[0, 90, 180, 270]}
             rotationSnapTolerance={4}
             padding={6}

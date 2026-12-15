@@ -401,3 +401,9 @@ html[data-motion="calm"] .flash {
     transform: translateY(8%);
   }
 }
+
+/* Phones: keep content clear of the notch and home indicator */
+.safe-pad {
+  padding-top: max(2.4vh, env(safe-area-inset-top));
+  padding-bottom: max(2.4vh, env(safe-area-inset-bottom));
+}

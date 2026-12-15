@@ -10,7 +10,7 @@ import { AutoCapture, type AutoCaptureState } from "../vision/autoCapture";
 import { BackButton, BigButton, ChipButton, PoseOverlay, Burst, Logo, Progress, TextButton, type OverlayState } from "../components/ui";
 import { sfx } from "../lib/sound";
 import { log } from "../lib/log";
-import { randomId } from "../lib/hooks";
+import { isHandheld, randomId, useViewport } from "../lib/hooks";
 import type { Settings } from "../config/settings";
 import type { HandLandmarker } from "@mediapipe/tasks-vision";
 
@@ -77,7 +77,9 @@ export function CameraScreen() {
     }
     let cancelled = false;
     setCamStatus({ kind: "starting" });
-    openCamera(cam)
+    // phones: the back camera, at a resolution a phone can process smoothly
+    const handheld = isHandheld();
+    openCamera(handheld ? { ...cam, width: Math.min(cam.width, 1920), height: Math.min(cam.height, 1080) } : cam, handheld ? "environment" : undefined)
       .then(async (stream) => {
         if (cancelled) return stopStream(stream);
         streamRef.current = stream;
@@ -323,58 +325,111 @@ export function CameraScreen() {
   const statusTone = counting || overlay === "match" ? "match" : overlay === "near" ? "near" : "idle";
   const toneColor = statusTone === "match" ? overlayColors.matchColor : statusTone === "near" ? overlayColors.nearColor : overlayColors.color;
   const back = { label: session.photos.length ? copy.myPhotos : copy.changePose, onClick: () => dispatch({ type: "BACK" }) };
+  const vp = useViewport();
+  const compact = vp.compact;
+  // phones: the view spans the width and leaves room below for the pose guide and the snap button
+  const phoneBoxW = Math.min(vp.w * 0.94, vp.h * 0.6 * aspect);
+
+  const stage = (
+    <div
+      className={`relative max-w-full overflow-hidden bg-black ${compact ? "" : "h-[96vh]"} ${calm ? "rounded-[3px]" : "rounded-[32px] border-[5px] border-cream"}`}
+      style={compact ? { width: phoneBoxW, aspectRatio: aspect } : { aspectRatio: aspect }}
+    >
+      <canvas ref={viewRef} width={viewW} height={viewH} className="absolute inset-0 h-full w-full" data-testid="camera-view" />
+      <canvas ref={debugRef} width={viewW} height={viewH} className="pointer-events-none absolute inset-0 h-full w-full" />
+      {camStatus.kind === "live" && (
+        <PoseOverlay
+          pose={pose}
+          aspect={aspect}
+          mirrored={mirrored}
+          state={counting ? "match" : overlay}
+          colors={overlayColors}
+          opacity={settings.overlay.opacity}
+          lineWidth={settings.overlay.lineWidth}
+        />
+      )}
+      {camStatus.kind !== "live" && <CameraProblem status={camStatus} onRetry={() => setRetry((r) => r + 1)} />}
+      {counting && ac?.secondsLeft ? (
+        <div key={ac.secondsLeft} className="count-pop absolute inset-0 flex items-center justify-center" data-testid="countdown">
+          {calm ? (
+            <span className="display text-[min(30vh,40vw)] leading-none text-on-dark [text-shadow:0_4px_40px_rgba(0,0,0,0.35)]">{ac.secondsLeft}</span>
+          ) : (
+            <span className="display text-[34vh] text-butter [text-shadow:0_10px_0_#1b0f14]">{ac.secondsLeft}</span>
+          )}
+        </div>
+      ) : null}
+      {calm ? (
+        <div
+          className="absolute left-1/2 top-[2.4vh] flex max-w-[92%] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-[2px] bg-dark/70 px-5 py-2.5 text-[max(13px,1.8vh)] tracking-[0.04em] text-on-dark backdrop-blur-sm"
+          data-testid="feedback"
+        >
+          <span className="h-2 w-2 rounded-full transition-colors duration-500" style={{ background: toneColor }} />
+          {msg}
+        </div>
+      ) : (
+        <div
+          className={`absolute left-1/2 top-5 -translate-x-1/2 rounded-full border-4 border-ink px-8 py-3 text-[2.4vh] font-black uppercase tracking-wide shadow-[0_6px_0_#1b0f14] transition-colors ${
+            statusTone === "match" ? "bg-mint text-ink" : statusTone === "near" ? "bg-butter text-ink" : "bg-cream text-ink"
+          }`}
+          data-testid="feedback"
+        >
+          {msg}
+        </div>
+      )}
+      {flash && <div className="flash absolute inset-0 bg-white" />}
+    </div>
+  );
+
+  if (compact)
+    return (
+      <div className={`screen-in safe-pad flex h-full flex-col items-center gap-[1.6vh] px-[3vw] ${calm ? "bg-dark text-on-dark" : "bg-ink text-cream"}`} data-testid="camera">
+        <video ref={videoRef} className="hidden" playsInline muted />
+        <div className="flex w-full items-center justify-between px-[2vw]">
+          <TextButton onClick={back.onClick} testId="back" ariaLabel={back.label} className="min-w-12 text-left text-[18px] tracking-normal">
+            ←
+          </TextButton>
+          <Progress step="camera" />
+        </div>
+        {finalShot && (
+          <div className="eyebrow text-[11px] text-blush" data-testid="final-shot">
+            {brand.copy.review.lastShot}
+          </div>
+        )}
+        <div className="flex min-h-0 flex-1 items-center justify-center">{stage}</div>
+        <div className="flex w-full items-center gap-3 px-[2vw]">
+          <div className="h-[9vh] shrink-0 overflow-hidden" style={{ aspectRatio: 1.25 }}>
+            <img src={pose.image} alt="" className="h-full w-full object-cover opacity-90" style={{ transform: mirrored ? "scaleX(-1)" : undefined }} draggable={false} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="display text-[16px] leading-tight">{copy.title}</div>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="eyebrow text-[10px] opacity-60">{pose.number}</span>
+              <span className="text-[13px] opacity-80">{pose.name}</span>
+            </div>
+          </div>
+          {pose.mirrorable && (
+            <TextButton onClick={() => setMirrored(!mirrored, true)} testId="switch-hand" ariaLabel={copy.otherHand} className="shrink-0 text-[20px] tracking-normal">
+              ⇆
+            </TextButton>
+          )}
+        </div>
+        <BigButton
+          color={calm ? (showManual ? "light" : "secondary") : showManual ? "cherry" : "cream"}
+          className={`w-full py-[1.8vh] !text-[14px] ${calm && !showManual ? "!border-on-dark/50 !text-on-dark" : ""}`}
+          onClick={manualSnap}
+          disabled={counting || camStatus.kind !== "live"}
+          testId="manual-snap"
+        >
+          {showManual ? copy.snapNow : copy.snap}
+        </BigButton>
+      </div>
+    );
 
   return (
     <div className={`screen-in flex h-full ${calm ? "bg-dark text-on-dark" : "bg-ink text-cream"}`} data-testid="camera">
       <video ref={videoRef} className="hidden" playsInline muted />
       <div className="flex h-full flex-1 items-center justify-center p-[2vh]">
-        <div
-          className={`relative h-[96vh] max-w-full overflow-hidden bg-black ${calm ? "rounded-[3px]" : "rounded-[32px] border-[5px] border-cream"}`}
-          style={{ aspectRatio: aspect }}
-        >
-          <canvas ref={viewRef} width={viewW} height={viewH} className="absolute inset-0 h-full w-full" data-testid="camera-view" />
-          <canvas ref={debugRef} width={viewW} height={viewH} className="pointer-events-none absolute inset-0 h-full w-full" />
-          {camStatus.kind === "live" && (
-            <PoseOverlay
-              pose={pose}
-              aspect={aspect}
-              mirrored={mirrored}
-              state={counting ? "match" : overlay}
-              colors={overlayColors}
-              opacity={settings.overlay.opacity}
-              lineWidth={settings.overlay.lineWidth}
-            />
-          )}
-          {camStatus.kind !== "live" && <CameraProblem status={camStatus} onRetry={() => setRetry((r) => r + 1)} />}
-          {counting && ac?.secondsLeft ? (
-            <div key={ac.secondsLeft} className="count-pop absolute inset-0 flex items-center justify-center" data-testid="countdown">
-              {calm ? (
-                <span className="display text-[30vh] leading-none text-on-dark [text-shadow:0_4px_40px_rgba(0,0,0,0.35)]">{ac.secondsLeft}</span>
-              ) : (
-                <span className="display text-[34vh] text-butter [text-shadow:0_10px_0_#1b0f14]">{ac.secondsLeft}</span>
-              )}
-            </div>
-          ) : null}
-          {calm ? (
-            <div
-              className="absolute left-1/2 top-[2.4vh] flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-[2px] bg-dark/70 px-5 py-2.5 text-[max(13px,1.8vh)] tracking-[0.04em] text-on-dark backdrop-blur-sm"
-              data-testid="feedback"
-            >
-              <span className="h-2 w-2 rounded-full transition-colors duration-500" style={{ background: toneColor }} />
-              {msg}
-            </div>
-          ) : (
-            <div
-              className={`absolute left-1/2 top-5 -translate-x-1/2 rounded-full border-4 border-ink px-8 py-3 text-[2.4vh] font-black uppercase tracking-wide shadow-[0_6px_0_#1b0f14] transition-colors ${
-                statusTone === "match" ? "bg-mint text-ink" : statusTone === "near" ? "bg-butter text-ink" : "bg-cream text-ink"
-              }`}
-              data-testid="feedback"
-            >
-              {msg}
-            </div>
-          )}
-          {flash && <div className="flash absolute inset-0 bg-white" />}
-        </div>
+        {stage}
       </div>
       <aside className={`flex w-[30vw] flex-col py-[3vh] pr-[2.5vw] ${calm ? "gap-[2.2vh]" : "gap-[2.4vh]"}`}>
         {calm ? (

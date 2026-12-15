@@ -9,7 +9,7 @@ import { FrameThumb, StickerThumb } from "../components/Thumbs";
 import { OnScreenKeyboard } from "../components/OnScreenKeyboard";
 import { ColorPicker } from "../components/ColorPicker";
 import { BigButton, ChipButton, Logo, TextButton } from "../components/ui";
-import { formatClock, useNow, useOnce } from "../lib/hooks";
+import { formatClock, useNow, useOnce, useViewport } from "../lib/hooks";
 import { sfx } from "../lib/sound";
 import { formatCardDate } from "../config/card";
 
@@ -22,15 +22,7 @@ const STICKER_CATEGORY_LABELS: Record<string, string> = {
   fishbelly: "Your stickers",
 };
 
-export function useViewport() {
-  const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
-  useEffect(() => {
-    const on = () => setVp({ w: window.innerWidth, h: window.innerHeight });
-    window.addEventListener("resize", on);
-    return () => window.removeEventListener("resize", on);
-  }, []);
-  return vp;
-}
+export { useViewport } from "../lib/hooks";
 
 export function useCardMeta(): CardMeta {
   const { state, settings } = useStore();
@@ -99,8 +91,13 @@ export function Studio() {
 
   // ---- sizes ----
   // the middle column is what the two side panels leave (see their widths below)
+  // (phones stack the card above the tools; it shrinks while the keyboard is open)
+  const compact = vp.compact;
+  const typing = compact && tab === "text" && selected?.kind === "text";
   const middleW = vp.w - Math.max(vp.w * 0.36, 340) - Math.max(vp.w * 0.17, 220) - 10;
-  const cardH = Math.min(vp.h * 0.86, ((middleW * 0.86) / layout.width) * layout.height);
+  const cardH = compact
+    ? Math.min(vp.h * (typing ? 0.25 : 0.4), ((vp.w * 0.8) / layout.width) * layout.height)
+    : Math.min(vp.h * 0.86, ((middleW * 0.86) / layout.width) * layout.height);
   const scale = cardH / layout.height;
 
   /** Where a new element goes: the free spot furthest from what is already on the card. */
@@ -235,6 +232,244 @@ export function Studio() {
   const frames = brand.frames.filter((f) => !settings.library.disabledFrames.includes(f.id));
   const frame = frameFor(design.frameId, brand);
 
+  const tabsBar = (
+    <div className={calm ? "flex border-b border-line" : "grid grid-cols-3 gap-2"}>
+      {(["frames", "stickers", "text"] as Tab[]).map((t) => (
+        <button
+          key={t}
+          data-testid={`tab-${t}`}
+          onClick={() => {
+            sfx.tap();
+            setTab(t);
+          }}
+          className={
+            calm
+              ? `eyebrow -mb-px flex-1 border-b-2 py-[1.5vh] text-[min(1.6vh,1vw)] transition-colors duration-300 ${tab === t ? "border-ink text-ink" : "border-transparent text-muted"}`
+              : `chip py-[1.4vh] text-[min(2.4vh,1.5vw)] font-black uppercase ${tab === t ? "bg-ink text-cream" : "bg-cream"}`
+          }
+        >
+          {copy.tabs[t]}
+        </button>
+      ))}
+    </div>
+  );
+  const panel = (
+    <div
+      className={`min-h-0 flex-1 overflow-y-auto overscroll-contain p-[1.4vh] ${calm ? "bg-surface px-0" : "rounded-3xl border-4 border-ink bg-cream"}`}
+      style={{ touchAction: "pan-y" }}
+    >
+      {tab === "frames" && (
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-4 gap-3" data-testid="frame-list">
+            {frames.map((f) => (
+              <button
+                key={f.id}
+                data-testid={`frame-${f.id}`}
+                onClick={() => {
+                  sfx.pop();
+                  op({ op: "frame", frameId: f.id, colors: f.defaults });
+                }}
+                className={
+                  calm
+                    ? `flex flex-col items-center gap-1 border p-1.5 transition-colors duration-300 ${design.frameId === f.id ? "border-ink" : "border-transparent"}`
+                    : `flex flex-col items-center gap-1 rounded-2xl border-[3px] p-1.5 ${design.frameId === f.id ? "border-cherry bg-blush" : "border-transparent"}`
+                }
+              >
+                <FrameThumb frameId={f.id} colors={design.frameId === f.id ? design.frameColors : f.defaults} layout={layout} photo={design.photos[0]} height={compact ? Math.min(vp.h * 0.11, vp.w * 0.27) : vp.h * 0.13} />
+                <span className={`text-center leading-tight ${calm ? "text-[max(10px,1.25vh)] text-muted" : "text-[1.4vh] font-extrabold uppercase"}`}>{f.name}</span>
+              </button>
+            ))}
+          </div>
+          {frame.colorable && (
+            <div className={`flex flex-col gap-3 p-3 ${calm ? "border-t border-line px-1 pt-4" : "rounded-2xl bg-blush"}`} data-testid="frame-colours">
+              <span className={calm ? "eyebrow text-[max(10px,1.3vh)] text-muted" : "text-[1.8vh] font-black uppercase"}>{copy.frameColour}</span>
+              <ColorPicker value={design.frameColors.primary} onChange={(c) => op({ op: "frameColors", colors: { primary: c } }, "frame-primary")} />
+              {frame.accent !== false && (
+                <>
+                  <span className={calm ? "eyebrow text-[max(10px,1.3vh)] text-muted" : "text-[1.8vh] font-black uppercase"}>{copy.accentColour}</span>
+                  <ColorPicker value={design.frameColors.secondary} onChange={(c) => op({ op: "frameColors", colors: { secondary: c } }, "frame-secondary")} />
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+      {tab === "stickers" && (
+        <div className="flex flex-col gap-[1.6vh]" data-testid="sticker-list">
+          {stickerGroups.map(([cat, list]) => (
+            <div key={cat}>
+              {stickerGroups.length > 1 && (
+                <div className={`mb-[0.8vh] ${calm ? "eyebrow text-[max(10px,1.2vh)] text-muted" : "text-[1.6vh] font-black uppercase"}`}>{STICKER_CATEGORY_LABELS[cat] ?? cat}</div>
+              )}
+              <div className="grid grid-cols-5 gap-2">
+                {list.map((s) => (
+                  <button
+                    key={s.id}
+                    data-testid={`sticker-${s.id}`}
+                    onPointerDown={startPaletteDrag(s.id)}
+                    className={`flex aspect-square items-center justify-center active:scale-95 ${calm ? "bg-bg transition-transform duration-200" : "rounded-2xl bg-blush"}`}
+                    style={{ touchAction: "none" }}
+                    aria-label={s.name}
+                    title={s.name}
+                  >
+                    <StickerThumb def={s} size={Math.round(compact ? Math.min(vp.h * 0.085, vp.w * 0.13) : vp.h * 0.085)} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {tab === "text" && (
+        <TextPanel selected={selected?.kind === "text" ? selected : null} onAdd={addText} op={op} onDone={() => setSelectedId(null)} />
+      )}
+    </div>
+  );
+  const cardEl = (
+    <div ref={cardBox} className="relative overflow-hidden card-shadow" style={{ borderRadius: layout.corner * scale, width: layout.width * scale, height: layout.height * scale }} data-testid="card-editor">
+      <CardStage
+        design={design}
+        layout={layout}
+        meta={meta}
+        scale={scale}
+        mode="edit"
+        selectedId={selectedId}
+        onSelect={select}
+        onOp={op}
+        showGuides={guides}
+      />
+    </div>
+  );
+  const toastEl = (
+    <>
+      {toast && (
+        <div
+          className={
+            calm
+              ? "pop-in absolute top-[2.6vh] border-b border-accent bg-bg/90 px-5 py-2 text-[max(13px,1.9vh)] text-accent editorial"
+              : "pop-in absolute top-[3vh] rounded-full border-4 border-ink bg-cherry px-8 py-3 text-[2.4vh] font-black text-cream"
+          }
+          data-testid="time-warning"
+        >
+          {toast}
+        </div>
+      )}
+    </>
+  );
+  const selectedChips = (
+    <>
+        <ChipButton disabled={!selected} testId="duplicate" onClick={() => {
+          if (!selected) return;
+          const id = newId(selected.kind === "text" ? "tx" : "st");
+          op({ op: "duplicate", id: selected.id, newId: id });
+          setSelectedId(id);
+        }}>
+          ⧉ Copy
+        </ChipButton>
+        <ChipButton disabled={!selected} color={calm ? "cream" : "bubblegum"} testId="delete" onClick={() => selected && op({ op: "remove", id: selected.id })}>
+          ✕ Delete
+        </ChipButton>
+        <ChipButton disabled={!selected} testId="forward" onClick={() => selected && op({ op: "forward", id: selected.id })}>
+          ↑ Front
+        </ChipButton>
+        <ChipButton disabled={!selected} testId="backward" onClick={() => selected && op({ op: "backward", id: selected.id })}>
+          ↓ Back
+        </ChipButton>
+        <ChipButton disabled={!selected} testId="bigger" onClick={() => selected && op({ op: "update", id: selected.id, patch: { scale: selected.scale * 1.15 } })}>
+          ＋ Bigger
+        </ChipButton>
+        <ChipButton disabled={!selected} testId="smaller" onClick={() => selected && op({ op: "update", id: selected.id, patch: { scale: selected.scale / 1.15 } })}>
+          － Smaller
+        </ChipButton>
+        <ChipButton disabled={!selected} testId="rotate-left" onClick={() => selected && op({ op: "update", id: selected.id, patch: { rotation: selected.rotation - 15 } })}>
+          ↺ Turn
+        </ChipButton>
+        <ChipButton disabled={!selected} testId="rotate-right" onClick={() => selected && op({ op: "update", id: selected.id, patch: { rotation: selected.rotation + 15 } })}>
+          Turn ↻
+        </ChipButton>
+    </>
+  );
+  const finish = () => {
+    setSelectedId(null);
+    dispatch({ type: "FINISH_DESIGN" });
+  };
+  const overlays = (
+    <>
+    {ghost && (
+      <div className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2" style={{ left: ghost.x, top: ghost.y }}>
+        <StickerThumb def={stickers.find((s) => s.id === ghost.stickerId)!} size={Math.round(13 * scale * (stickers.find((s) => s.id === ghost.stickerId)?.size ?? 1))} />
+      </div>
+    )}
+    {confirmReset && (
+      <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60" data-testid="confirm-reset">
+        <div className={`pop-in flex flex-col items-center gap-6 px-14 py-10 ${calm ? "bg-surface" : "rounded-[36px] border-[5px] border-ink bg-cream"}`}>
+          <span className="display text-[5vh]">{copy.clearTitle}</span>
+          <span className={`text-[2.2vh] ${calm ? "text-muted" : ""}`}>{copy.clearBody} (The timer keeps running.)</span>
+          <div className="flex gap-6">
+            <BigButton color={calm ? "secondary" : "cream"} className={calm ? "py-[2.2vh] text-[max(13px,1.8vh)]" : ""} onClick={() => setConfirmReset(false)} testId="reset-cancel">
+              Keep it
+            </BigButton>
+            <BigButton
+              color={calm ? "primary" : "cherry"}
+              className={calm ? "py-[2.2vh] text-[max(13px,1.8vh)]" : ""}
+              testId="reset-confirm"
+              onClick={() => {
+                setSelectedId(null);
+                op({ op: "reset", frameId: brand.defaultFrame, colors: frameFor(brand.defaultFrame, brand).defaults });
+                setConfirmReset(false);
+              }}
+            >
+              Clear it
+            </BigButton>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
+  );
+
+  if (compact)
+    return (
+      <div className={`screen-in safe-pad flex h-full flex-col ${calm ? "bg-bg" : "bg-cream"}`} data-testid="studio">
+        <header className="flex items-center justify-between gap-3 px-[5vw]">
+          <h1 className="display min-w-0 truncate text-[20px] leading-tight">{copy.title}</h1>
+          <div className="flex shrink-0 items-center gap-1">
+            <button type="button" className="h-10 w-10 text-[20px] disabled:opacity-30" disabled={!session.history?.past.length} onClick={() => { sfx.tap(); dispatch({ type: "UNDO" }); }} data-testid="undo" aria-label="Undo">
+              ↶
+            </button>
+            <button type="button" className="h-10 w-10 text-[20px] disabled:opacity-30" disabled={!session.history?.future.length} onClick={() => { sfx.tap(); dispatch({ type: "REDO" }); }} data-testid="redo" aria-label="Redo">
+              ↷
+            </button>
+            <span className={`display ml-2 text-[18px] tabular-nums transition-colors duration-700 ${warning ? "text-accent" : ""}`} data-testid="studio-timer" aria-label={copy.timeLeft}>
+              {formatClock(remaining)}
+            </span>
+          </div>
+        </header>
+        <section className="relative flex shrink-0 items-center justify-center py-[1.4vh]">
+          {cardEl}
+          {toastEl}
+        </section>
+        <div
+          className="flex shrink-0 gap-2 overflow-x-auto px-[5vw] pb-[1vh] [&_.chip]:shrink-0 [&_.chip]:whitespace-nowrap [&_.chip]:px-3 [&_.chip]:py-2 [&_.chip]:text-[12px] [&_.chip]:normal-case [&_.chip]:font-normal"
+          style={{ touchAction: "pan-x" }}
+          data-testid="selected-tools"
+        >
+          {selected ? selectedChips : <span className="py-2 text-[12px] text-muted">Tap a sticker or text on your card to move, size or turn it.</span>}
+        </div>
+        <div className="shrink-0 px-[5vw]">{tabsBar}</div>
+        <div className="flex min-h-0 flex-1 flex-col px-[5vw]">{panel}</div>
+        <footer className="flex shrink-0 items-center gap-3 px-[5vw] pt-[1vh]">
+          <TextButton onClick={() => setConfirmReset(true)} testId="reset-design" className="shrink-0 text-muted">
+            {copy.startAgain}
+          </TextButton>
+          <BigButton color={calm ? "primary" : "cherry"} className="flex-1 py-[1.8vh] text-[14px] leading-none" onClick={finish} testId="finish-design">
+            {copy.finish}
+          </BigButton>
+        </footer>
+        {overlays}
+      </div>
+    );
+
   return (
     <div className={`screen-in flex h-full ${calm ? "bg-bg" : "bg-cream"}`} data-testid="studio">
       {/* ---------- tools ---------- */}
@@ -250,95 +485,8 @@ export function Studio() {
             <Logo size="text-[1.4vh]" />
           </div>
         </div>
-        <div className={calm ? "flex border-b border-line" : "grid grid-cols-3 gap-2"}>
-          {(["frames", "stickers", "text"] as Tab[]).map((t) => (
-            <button
-              key={t}
-              data-testid={`tab-${t}`}
-              onClick={() => {
-                sfx.tap();
-                setTab(t);
-              }}
-              className={
-                calm
-                  ? `eyebrow -mb-px flex-1 border-b-2 py-[1.5vh] text-[min(1.6vh,1vw)] transition-colors duration-300 ${tab === t ? "border-ink text-ink" : "border-transparent text-muted"}`
-                  : `chip py-[1.4vh] text-[min(2.4vh,1.5vw)] font-black uppercase ${tab === t ? "bg-ink text-cream" : "bg-cream"}`
-              }
-            >
-              {copy.tabs[t]}
-            </button>
-          ))}
-        </div>
-        <div
-          className={`min-h-0 flex-1 overflow-y-auto overscroll-contain p-[1.4vh] ${calm ? "bg-surface px-0" : "rounded-3xl border-4 border-ink bg-cream"}`}
-          style={{ touchAction: "pan-y" }}
-        >
-          {tab === "frames" && (
-            <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-4 gap-3" data-testid="frame-list">
-                {frames.map((f) => (
-                  <button
-                    key={f.id}
-                    data-testid={`frame-${f.id}`}
-                    onClick={() => {
-                      sfx.pop();
-                      op({ op: "frame", frameId: f.id, colors: f.defaults });
-                    }}
-                    className={
-                      calm
-                        ? `flex flex-col items-center gap-1 border p-1.5 transition-colors duration-300 ${design.frameId === f.id ? "border-ink" : "border-transparent"}`
-                        : `flex flex-col items-center gap-1 rounded-2xl border-[3px] p-1.5 ${design.frameId === f.id ? "border-cherry bg-blush" : "border-transparent"}`
-                    }
-                  >
-                    <FrameThumb frameId={f.id} colors={design.frameId === f.id ? design.frameColors : f.defaults} layout={layout} photo={design.photos[0]} height={vp.h * 0.13} />
-                    <span className={`text-center leading-tight ${calm ? "text-[max(10px,1.25vh)] text-muted" : "text-[1.4vh] font-extrabold uppercase"}`}>{f.name}</span>
-                  </button>
-                ))}
-              </div>
-              {frame.colorable && (
-                <div className={`flex flex-col gap-3 p-3 ${calm ? "border-t border-line px-1 pt-4" : "rounded-2xl bg-blush"}`} data-testid="frame-colours">
-                  <span className={calm ? "eyebrow text-[max(10px,1.3vh)] text-muted" : "text-[1.8vh] font-black uppercase"}>{copy.frameColour}</span>
-                  <ColorPicker value={design.frameColors.primary} onChange={(c) => op({ op: "frameColors", colors: { primary: c } }, "frame-primary")} />
-                  {frame.accent !== false && (
-                    <>
-                      <span className={calm ? "eyebrow text-[max(10px,1.3vh)] text-muted" : "text-[1.8vh] font-black uppercase"}>{copy.accentColour}</span>
-                      <ColorPicker value={design.frameColors.secondary} onChange={(c) => op({ op: "frameColors", colors: { secondary: c } }, "frame-secondary")} />
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-          {tab === "stickers" && (
-            <div className="flex flex-col gap-[1.6vh]" data-testid="sticker-list">
-              {stickerGroups.map(([cat, list]) => (
-                <div key={cat}>
-                  {stickerGroups.length > 1 && (
-                    <div className={`mb-[0.8vh] ${calm ? "eyebrow text-[max(10px,1.2vh)] text-muted" : "text-[1.6vh] font-black uppercase"}`}>{STICKER_CATEGORY_LABELS[cat] ?? cat}</div>
-                  )}
-                  <div className="grid grid-cols-5 gap-2">
-                    {list.map((s) => (
-                      <button
-                        key={s.id}
-                        data-testid={`sticker-${s.id}`}
-                        onPointerDown={startPaletteDrag(s.id)}
-                        className={`flex aspect-square items-center justify-center active:scale-95 ${calm ? "bg-bg transition-transform duration-200" : "rounded-2xl bg-blush"}`}
-                        style={{ touchAction: "none" }}
-                        aria-label={s.name}
-                        title={s.name}
-                      >
-                        <StickerThumb def={s} size={Math.round(vp.h * 0.085)} />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          {tab === "text" && (
-            <TextPanel selected={selected?.kind === "text" ? selected : null} onAdd={addText} op={op} onDone={() => setSelectedId(null)} />
-          )}
-        </div>
+        {tabsBar}
+        {panel}
       </section>
 
       {/* ---------- card ---------- */}
@@ -349,31 +497,8 @@ export function Studio() {
             style={{ backgroundImage: "radial-gradient(#ffb8d9 2px, transparent 2px)", backgroundSize: "26px 26px" }}
           />
         )}
-        <div ref={cardBox} className="relative overflow-hidden card-shadow" style={{ borderRadius: layout.corner * scale, width: layout.width * scale, height: layout.height * scale }} data-testid="card-editor">
-          <CardStage
-            design={design}
-            layout={layout}
-            meta={meta}
-            scale={scale}
-            mode="edit"
-            selectedId={selectedId}
-            onSelect={select}
-            onOp={op}
-            showGuides={guides}
-          />
-        </div>
-        {toast && (
-          <div
-            className={
-              calm
-                ? "pop-in absolute top-[2.6vh] border-b border-accent bg-bg/90 px-5 py-2 text-[max(13px,1.9vh)] text-accent editorial"
-                : "pop-in absolute top-[3vh] rounded-full border-4 border-ink bg-cherry px-8 py-3 text-[2.4vh] font-black text-cream"
-            }
-            data-testid="time-warning"
-          >
-            {toast}
-          </div>
-        )}
+        {cardEl}
+        {toastEl}
       </section>
 
       {/* ---------- actions ---------- */}
@@ -405,37 +530,7 @@ export function Studio() {
           </ChipButton>
         </div>
         <div className={`mt-1 ${calm ? "eyebrow text-[max(10px,1.2vh)] text-muted" : "text-[1.5vh] font-black uppercase"}`}>Selected</div>
-        <div className="grid grid-cols-2 gap-2">
-          <ChipButton disabled={!selected} testId="duplicate" onClick={() => {
-            if (!selected) return;
-            const id = newId(selected.kind === "text" ? "tx" : "st");
-            op({ op: "duplicate", id: selected.id, newId: id });
-            setSelectedId(id);
-          }}>
-            ⧉ Copy
-          </ChipButton>
-          <ChipButton disabled={!selected} color={calm ? "cream" : "bubblegum"} testId="delete" onClick={() => selected && op({ op: "remove", id: selected.id })}>
-            ✕ Delete
-          </ChipButton>
-          <ChipButton disabled={!selected} testId="forward" onClick={() => selected && op({ op: "forward", id: selected.id })}>
-            ↑ Front
-          </ChipButton>
-          <ChipButton disabled={!selected} testId="backward" onClick={() => selected && op({ op: "backward", id: selected.id })}>
-            ↓ Back
-          </ChipButton>
-          <ChipButton disabled={!selected} testId="bigger" onClick={() => selected && op({ op: "update", id: selected.id, patch: { scale: selected.scale * 1.15 } })}>
-            ＋ Bigger
-          </ChipButton>
-          <ChipButton disabled={!selected} testId="smaller" onClick={() => selected && op({ op: "update", id: selected.id, patch: { scale: selected.scale / 1.15 } })}>
-            － Smaller
-          </ChipButton>
-          <ChipButton disabled={!selected} testId="rotate-left" onClick={() => selected && op({ op: "update", id: selected.id, patch: { rotation: selected.rotation - 15 } })}>
-            ↺ Turn
-          </ChipButton>
-          <ChipButton disabled={!selected} testId="rotate-right" onClick={() => selected && op({ op: "update", id: selected.id, patch: { rotation: selected.rotation + 15 } })}>
-            Turn ↻
-          </ChipButton>
-        </div>
+        <div className="grid grid-cols-2 gap-2">{selectedChips}</div>
         <div className="flex-1" />
         <label className={`flex items-center gap-2 ${calm ? "text-[max(12px,1.6vh)] text-muted" : "text-[1.6vh] font-black uppercase"}`}>
           <input type="checkbox" checked={guides} onChange={(e) => setGuides(e.target.checked)} className="h-6 w-6 accent-ink" data-testid="guides" />
@@ -450,44 +545,11 @@ export function Studio() {
             {copy.startAgain}
           </ChipButton>
         )}
-        <BigButton color={calm ? "primary" : "cherry"} className={calm ? "px-2 py-[2.6vh] text-[max(13px,1.8vh)] leading-none" : "px-2 py-5 text-[3vh] leading-none"} onClick={() => {
-          setSelectedId(null);
-          dispatch({ type: "FINISH_DESIGN" });
-        }} testId="finish-design">
+        <BigButton color={calm ? "primary" : "cherry"} className={calm ? "px-2 py-[2.6vh] text-[max(13px,1.8vh)] leading-none" : "px-2 py-5 text-[3vh] leading-none"} onClick={finish} testId="finish-design">
           {copy.finish}
         </BigButton>
       </aside>
-
-      {ghost && (
-        <div className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2" style={{ left: ghost.x, top: ghost.y }}>
-          <StickerThumb def={stickers.find((s) => s.id === ghost.stickerId)!} size={Math.round(13 * scale * (stickers.find((s) => s.id === ghost.stickerId)?.size ?? 1))} />
-        </div>
-      )}
-      {confirmReset && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60" data-testid="confirm-reset">
-          <div className={`pop-in flex flex-col items-center gap-6 px-14 py-10 ${calm ? "bg-surface" : "rounded-[36px] border-[5px] border-ink bg-cream"}`}>
-            <span className="display text-[5vh]">{copy.clearTitle}</span>
-            <span className={`text-[2.2vh] ${calm ? "text-muted" : ""}`}>{copy.clearBody} (The timer keeps running.)</span>
-            <div className="flex gap-6">
-              <BigButton color={calm ? "secondary" : "cream"} className={calm ? "py-[2.2vh] text-[max(13px,1.8vh)]" : ""} onClick={() => setConfirmReset(false)} testId="reset-cancel">
-                Keep it
-              </BigButton>
-              <BigButton
-                color={calm ? "primary" : "cherry"}
-                className={calm ? "py-[2.2vh] text-[max(13px,1.8vh)]" : ""}
-                testId="reset-confirm"
-                onClick={() => {
-                  setSelectedId(null);
-                  op({ op: "reset", frameId: brand.defaultFrame, colors: frameFor(brand.defaultFrame, brand).defaults });
-                  setConfirmReset(false);
-                }}
-              >
-                Clear it
-              </BigButton>
-            </div>
-          </div>
-        </div>
-      )}
+      {overlays}
     </div>
   );
 }
@@ -506,6 +568,7 @@ function TextPanel({
   const { brand } = useStore();
   const copy = brand.copy.studio;
   const calm = brand.motion === "calm";
+  const { compact } = useViewport();
   const fontCss = (f: FontKey) => {
     const e = brand.fonts.editor[f];
     const italic = e.style.includes("italic");
@@ -515,8 +578,8 @@ function TextPanel({
   if (!selected)
     return (
       <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
-        <span className="editorial text-[4vh]">{calm ? "A few words, if you like." : "Say something cute."}</span>
-        <span className={`text-[1.8vh] ${calm ? "text-muted" : "font-bold"}`}>Up to {MAX_TEXT_CHARS} characters per text. Add as many as you like.</span>
+        <span className={`editorial ${compact ? "text-[20px]" : "text-[4vh]"}`}>{calm ? "A few words, if you like." : "Say something cute."}</span>
+        <span className={`text-[max(13px,1.8vh)] ${calm ? "text-muted" : "font-bold"}`}>Up to {MAX_TEXT_CHARS} characters per text. Add as many as you like.</span>
         <BigButton color={calm ? "primary" : "cobalt"} className={calm ? "py-[2.2vh] text-[max(13px,1.8vh)]" : ""} onClick={onAdd} testId="add-text">
           ＋ {copy.addText}
         </BigButton>
@@ -535,11 +598,12 @@ function TextPanel({
           {selected.text || <span className="font-sans text-[2.2vh] font-normal not-italic text-ink/40">{copy.typeBelow}</span>}
           <span className="ml-0.5 inline-block h-[4vh] w-[3px] animate-pulse bg-ink" />
         </div>
-        <span className={`w-[6vw] text-center text-[2.4vh] font-black tabular-nums ${n >= MAX_TEXT_CHARS ? "text-accent" : ""}`} data-testid="char-count">
+        <span className={`min-w-[6vw] text-center text-[max(13px,2.4vh)] font-black tabular-nums ${n >= MAX_TEXT_CHARS ? "text-accent" : ""}`} data-testid="char-count">
           {n}/{MAX_TEXT_CHARS}
         </span>
       </div>
       <OnScreenKeyboard
+        compact={compact}
         full={n >= MAX_TEXT_CHARS}
         onKey={(k) => set({ text: selected.text + k }, `type:${selected.id}`)}
         onBackspace={() => set({ text: Array.from(selected.text).slice(0, -1).join("") }, `type:${selected.id}`)}
@@ -550,7 +614,7 @@ function TextPanel({
             key={f}
             data-testid={`font-${f}`}
             onClick={() => set({ font: f })}
-            className={`chip whitespace-nowrap py-2 text-[min(2.6vh,1.6vw)] ${selected.font === f ? "bg-ink text-cream" : "bg-white"}`}
+            className={`chip whitespace-nowrap py-2 ${compact ? "text-[15px]" : "text-[min(2.6vh,1.6vw)]"} ${selected.font === f ? "bg-ink text-cream" : "bg-white"}`}
             style={{ ...fontCss(f), fontStretch: !calm && f === "sans" ? "125%" : undefined, textTransform: "none", letterSpacing: "normal" }}
           >
             {brand.fonts.editor[f].label}

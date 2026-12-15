@@ -15,6 +15,7 @@ import { DevPanel } from "./admin/DevPanel";
 import { PinPad } from "./components/PinPad";
 import { BigButton } from "./components/ui";
 import { hashPin } from "./config/settings";
+import { useViewport } from "./lib/hooks";
 
 export function App() {
   return (
@@ -34,6 +35,7 @@ function Shell() {
       <AdminHotspot />
       {devMode && !adminOpen && <DevPanel />}
       {adminOpen && <Admin />}
+      <RotateHint />
     </div>
   );
 }
@@ -59,6 +61,22 @@ function Screen({ stage }: { stage: Stage }) {
     case "done":
       return <Done />;
   }
+}
+
+/** Phones held sideways are too short for any screen: ask for portrait (the session carries on). */
+function RotateHint() {
+  const { phoneLandscape } = useViewport();
+  const { adminOpen } = useStore();
+  if (!phoneLandscape || adminOpen) return null;
+  return (
+    <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-bg px-8 text-center" data-testid="rotate-hint">
+      <span className="text-[34px]" aria-hidden>
+        ↻
+      </span>
+      <span className="display text-[22px]">Turn your phone upright</span>
+      <span className="text-[13px] text-muted">This experience is designed for portrait.</span>
+    </div>
+  );
 }
 
 /** Stop the browser from wandering off mid-session (back gestures, reloads, zoom, context menus). */

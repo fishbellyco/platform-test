@@ -100,6 +100,23 @@ Townhouse (`src/brands/townhouse/`):
 - The palette, frames, stickers and copy are all provisional until Townhouse approves them.
 - The "Townhouse Wordmark" sticker is illustrative artwork from the kit and must be replaced before launch.
 
+## Phones and tablets
+
+The same app adapts to the screen it is opened on (`useViewport()` in `src/lib/hooks.ts`):
+
+- **Kiosk / landscape screens** keep the original side-by-side layouts, unchanged.
+- **Phones and tablets held upright** (any portrait window under 1000 px wide) get stacked layouts:
+  the card or camera on top, the controls below, full-width buttons, and room for the notch and
+  home indicator. In the studio, the card sits above the Frames / Stickers / Text tabs, the
+  selected sticker's tools scroll in one row, and the card shrinks while the keyboard is open.
+- **Phones held sideways** see a "Turn your phone upright" notice; the session carries on when
+  they turn it back.
+- On a phone the camera opens the **back camera** (when none is set in Admin), at up to 1920×1080.
+- Printing, the logo guard, timers and the staff PIN work the same way on every screen.
+
+Not yet tried on real phones: camera permission prompts and hand detection speed on iOS Safari
+and Android Chrome. The browser checks used Chromium's phone emulation with a fake camera.
+
 ## How it works
 
 | Path | What |

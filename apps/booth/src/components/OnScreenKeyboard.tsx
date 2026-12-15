@@ -10,13 +10,18 @@ export function OnScreenKeyboard({
   onBackspace,
   onDone,
   full,
+  compact,
 }: {
   onKey: (s: string) => void;
   onBackspace: () => void;
   onDone?: () => void;
   full: boolean;
+  /** phone-sized keys */
+  compact?: boolean;
 }) {
   const [shift, setShift] = useState(false);
+  const h = compact ? "h-[38px]" : "h-[5.4vh]";
+  const gap = compact ? "gap-[3px]" : "gap-[0.4vw]";
   const key = (k: string, cls = "") => (
     <button
       key={k}
@@ -28,28 +33,28 @@ export function OnScreenKeyboard({
         onKey(shift ? k.toUpperCase() : k);
         if (shift) setShift(false);
       }}
-      className={`chip h-[5.4vh] min-w-0 flex-1 bg-white text-[2.4vh] font-extrabold disabled:opacity-35 ${cls}`}
+      className={`chip ${h} min-w-0 flex-1 bg-white px-0 ${compact ? "text-[15px]" : "text-[2.4vh]"} font-extrabold disabled:opacity-35 ${cls}`}
       data-testid={`key-${k}`}
     >
       {shift ? k.toUpperCase() : k}
     </button>
   );
   return (
-    <div className="flex flex-col gap-[0.9vh]" data-testid="osk">
+    <div className={`flex flex-col ${compact ? "gap-[5px]" : "gap-[0.9vh]"}`} data-testid="osk">
       {ROWS.map((r, i) => (
-        <div key={r} className="flex gap-[0.4vw]" style={{ paddingInline: `${i * 1.1}vw` }}>
+        <div key={r} className={`flex ${gap}`} style={{ paddingInline: compact ? i * 6 : `${i * 1.1}vw` }}>
           {r.split("").map((k) => key(k))}
         </div>
       ))}
-      <div className="flex gap-[0.4vw]">{SYMBOLS.map((k) => key(k, "text-[2vh]"))}</div>
-      <div className="flex gap-[0.4vw]">
+      <div className={`flex ${gap}`}>{SYMBOLS.map((k) => key(k, compact ? "!text-[12px]" : "text-[2vh]"))}</div>
+      <div className={`flex ${gap}`}>
         <button
           type="button"
           onPointerDown={(e) => {
             e.preventDefault();
             setShift((s) => !s);
           }}
-          className={`chip h-[5.4vh] w-[16%] text-[2vh] font-black uppercase ${shift ? "bg-cobalt text-cream" : "bg-butter"}`}
+          className={`chip ${h} w-[16%] ${compact ? "text-[11px]" : "text-[2vh]"} font-black uppercase ${shift ? "bg-cobalt text-cream" : "bg-butter"}`}
           data-testid="key-shift"
         >
           ⇧ ABC
@@ -62,7 +67,7 @@ export function OnScreenKeyboard({
             sfx.tap();
             onKey(" ");
           }}
-          className="chip h-[5.4vh] flex-1 bg-white text-[2vh] font-black uppercase disabled:opacity-35"
+          className={`chip ${h} flex-1 bg-white ${compact ? "text-[12px]" : "text-[2vh]"} font-black uppercase disabled:opacity-35`}
           data-testid="key-space"
         >
           space
@@ -74,7 +79,7 @@ export function OnScreenKeyboard({
             sfx.tap();
             onBackspace();
           }}
-          className="chip h-[5.4vh] w-[16%] bg-bubblegum text-[2.4vh] font-black"
+          className={`chip ${h} w-[16%] bg-bubblegum ${compact ? "text-[16px]" : "text-[2.4vh]"} font-black`}
           data-testid="key-backspace"
         >
           ⌫
@@ -86,7 +91,7 @@ export function OnScreenKeyboard({
               e.preventDefault();
               onDone();
             }}
-            className="chip h-[5.4vh] w-[16%] bg-ink text-[2vh] font-black uppercase text-cream"
+            className={`chip ${h} w-[16%] bg-ink text-[2vh] font-black uppercase text-cream`}
           >
             Done
           </button>

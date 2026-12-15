@@ -22,13 +22,14 @@ export function Done() {
     if (left <= 0) dispatch({ type: "RESET" });
   }, [left, dispatch]);
 
-  const scale = (vp.h * 0.5) / layout.height;
+  const compact = vp.compact;
+  const scale = (vp.h * (compact ? 0.3 : 0.5)) / layout.height;
   const cardW = layout.width * scale;
   const cardH = layout.height * scale;
   return (
-    <div className={`screen-in relative flex h-full ${calm ? "bg-bg text-ink" : "bg-cherry text-cream"}`} data-testid="done">
+    <div className={`screen-in relative flex h-full ${compact ? "safe-pad flex-col" : ""} ${calm ? "bg-bg text-ink" : "bg-cherry text-cream"}`} data-testid="done">
       <Confetti seed={77} count={22} />
-      <div className="relative z-10 flex flex-1 items-end justify-center pb-[10vh]">
+      <div className={`relative z-10 flex flex-1 items-end justify-center ${compact ? "pb-[3vh]" : "pb-[10vh]"}`}>
         {/* wallet */}
         <div className="relative" style={{ width: cardW * 1.5, height: cardH * 0.95 }}>
           <div className={`absolute inset-x-0 bottom-0 h-full ${calm ? "rounded-[6px] bg-ink/90" : "rounded-[30px] border-[5px] border-ink bg-ink"}`} />
@@ -50,25 +51,25 @@ export function Done() {
           </div>
         </div>
       </div>
-      <aside className="relative z-10 flex w-[46vw] flex-col justify-center gap-[3vh] pr-[5vw]">
+      <aside className={`relative z-10 flex flex-col justify-center ${compact ? "items-center gap-[1.6vh] px-[7vw] text-center" : "w-[46vw] gap-[3vh] pr-[5vw]"}`}>
         {s.print.simulated && (
           <div className="relative z-20 border-2 border-dashed border-error bg-surface p-3 font-mono text-[max(12px,1.6vh)] text-error" data-testid="simulated-banner">
             DEV SIMULATION · nothing was printed
           </div>
         )}
-        {calm && <Logo size="text-[max(14px,2.2vh)]" />}
-        <h1 className="display text-[min(10vh,5.2vw)] leading-[0.98]">{copy.title}</h1>
-        <p className={`editorial ${calm ? "text-[min(3.8vh,2.2vw)] text-muted" : "text-[4vh] text-butter"}`}>{copy.subtitle}</p>
+        {calm && !compact && <Logo size="text-[max(14px,2.2vh)]" />}
+        <h1 className={`display leading-[0.98] ${compact ? "text-[min(9vw,4.8vh)]" : "text-[min(10vh,5.2vw)]"}`}>{copy.title}</h1>
+        <p className={`editorial ${compact ? "text-[16px] text-muted" : calm ? "text-[min(3.8vh,2.2vw)] text-muted" : "text-[4vh] text-butter"}`}>{copy.subtitle}</p>
         <p className={`text-[max(13px,2vh)] ${calm ? "" : "font-bold"}`}>{copy.body}</p>
         <BigButton
           color={calm ? "secondary" : "cream"}
-          className={`self-start ${calm ? "px-[3vw] py-[2.2vh] text-[max(13px,1.8vh)]" : ""}`}
+          className={`${compact ? "w-full" : "self-start"} ${calm ? "px-[3vw] py-[2.2vh] text-[max(13px,1.8vh)]" : ""}`}
           onClick={() => dispatch({ type: "RESET" })}
           testId="finish"
         >
           {copy.finish(left)}
         </BigButton>
-        <PoweredBy className="mt-[3vh]" />
+        <PoweredBy className={compact ? "mt-[1vh]" : "mt-[3vh]"} />
       </aside>
     </div>
   );

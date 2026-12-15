@@ -84,7 +84,8 @@ export function Printing() {
     })();
   }, [p.status, p.attempts]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const scale = (vp.h * 0.42) / layout.height;
+  const compact = vp.compact;
+  const scale = (vp.h * (compact ? 0.36 : 0.42)) / layout.height;
   const cardW = layout.width * scale;
   const cardH = layout.height * scale;
 
@@ -92,14 +93,14 @@ export function Printing() {
 
   if (p.status === "failed")
     return (
-      <div className={`screen-in flex h-full flex-col items-center justify-center gap-[3vh] px-[10vw] text-center ${calm ? "bg-bg" : "bg-butter"}`} data-testid="print-failed">
+      <div className={`screen-in flex h-full flex-col items-center justify-center gap-[3vh] ${compact ? "px-[7vw]" : "px-[10vw]"} text-center ${calm ? "bg-bg" : "bg-butter"}`} data-testid="print-failed">
         <Logo size="text-[max(14px,2vh)]" />
-        {heading(copy.failedTitle, "text-[min(7.6vh,4.4vw)]")}
-        <p className={`max-w-[50vw] text-[max(14px,2.2vh)] ${calm ? "text-muted" : "font-bold"}`}>{copy.failedBody}</p>
-        <p className="max-w-[60vw] text-[max(11px,1.6vh)] opacity-60" data-testid="print-error">
+        {heading(copy.failedTitle, compact ? "text-[min(8vw,4.4vh)]" : "text-[min(7.6vh,4.4vw)]")}
+        <p className={`${compact ? "" : "max-w-[50vw]"} text-[max(14px,2.2vh)] ${calm ? "text-muted" : "font-bold"}`}>{copy.failedBody}</p>
+        <p className={`${compact ? "" : "max-w-[60vw]"} text-[max(11px,1.6vh)] opacity-60`} data-testid="print-error">
           {p.error}
         </p>
-        <div className="flex gap-6">
+        <div className={compact ? "flex w-full flex-col gap-3" : "flex gap-6"}>
           <BigButton color={calm ? "primary" : "cherry"} className={calm ? "py-[2.4vh] text-[max(13px,1.9vh)]" : ""} onClick={retry.request} testId="print-retry">
             {copy.retry}
           </BigButton>
@@ -113,12 +114,12 @@ export function Printing() {
 
   if (p.status === "awaiting-confirmation")
     return (
-      <div className={`screen-in flex h-full flex-col items-center justify-center gap-[4vh] px-[10vw] text-center ${calm ? "bg-sand" : "bg-blush"}`} data-testid="print-confirm">
-        {heading(copy.confirmTitle, "text-[min(7.6vh,4.4vw)]")}
+      <div className={`screen-in flex h-full flex-col items-center justify-center gap-[4vh] ${compact ? "px-[7vw]" : "px-[10vw]"} text-center ${calm ? "bg-sand" : "bg-blush"}`} data-testid="print-confirm">
+        {heading(copy.confirmTitle, compact ? "text-[min(8vw,4.4vh)]" : "text-[min(7.6vh,4.4vw)]")}
         <p className={`text-[max(13px,2vh)] ${calm ? "text-muted" : "font-bold opacity-70"}`}>
           {settings.printer.mode === "download" ? "The print file was exported." : "The card was sent through the system print dialog."} {copy.confirmBody}
         </p>
-        <div className="flex gap-6">
+        <div className={compact ? "flex w-full flex-col gap-3" : "flex gap-6"}>
           <BigButton
             color={calm ? "primary" : "mint"}
             className={calm ? "py-[2.4vh] text-[max(13px,1.9vh)]" : ""}
@@ -152,7 +153,7 @@ export function Printing() {
       {/* printer */}
       <div className="relative flex flex-col items-center">
         {calm ? (
-          <div className="relative z-10 flex h-[9vh] w-[44vh] items-end justify-center rounded-[4px] bg-ink">
+          <div className="relative z-10 flex h-[9vh] w-[min(44vh,84vw)] items-end justify-center rounded-[4px] bg-ink">
             <span className="absolute left-5 top-[2vh] h-1.5 w-1.5 rounded-full bg-olive" />
             <div className="mb-[1.6vh] h-[6px] rounded-full bg-black/70" style={{ width: cardW + 24 }} />
           </div>
@@ -175,7 +176,7 @@ export function Printing() {
           </div>
         </div>
       </div>
-      {heading(copy.title, "text-center text-[min(6.4vh,3.8vw)]")}
+      {heading(copy.title, `text-center ${compact ? "px-[6vw] text-[min(8vw,4.4vh)]" : "text-[min(6.4vh,3.8vw)]"}`)}
       <p className={`text-[max(12px,1.8vh)] ${calm ? "eyebrow text-muted" : "font-bold opacity-70"}`} data-testid="print-status">
         {p.status === "rendering" ? copy.steps.rendering : p.status === "submitting" ? copy.steps.submitting : copy.steps.printing}
       </p>

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { referenceBox, REFERENCE_ASPECT, type PoseDef } from "../poses/poses";
 import { sfx } from "../lib/sound";
+import { useViewport } from "../lib/hooks";
 import { activeBrand } from "../brands";
 
 /**
@@ -56,18 +57,19 @@ export function Progress({ step, className = "" }: { step: (typeof STEPS)[number
   return (
     <div className={`eyebrow flex items-center gap-3 text-[max(10px,1.2vh)] ${className}`} aria-label={`Step ${i} of ${STEPS.length}`}>
       <span>{String(i).padStart(2, "0")}</span>
-      <span className="h-px w-[3vw] bg-current opacity-40" />
+      <span className="h-px w-[max(14px,3vw)] bg-current opacity-40" />
       <span className="opacity-50">{String(STEPS.length).padStart(2, "0")}</span>
     </div>
   );
 }
 
 /** Text-only back action with an arrow. */
-export function TextButton({ children, onClick, testId, className = "" }: { children: ReactNode; onClick: () => void; testId?: string; className?: string }) {
+export function TextButton({ children, onClick, testId, className = "", ariaLabel }: { children: ReactNode; onClick: () => void; testId?: string; className?: string; ariaLabel?: string }) {
   return (
     <button
       type="button"
       data-testid={testId}
+      aria-label={ariaLabel}
       onClick={() => {
         sfx.tap();
         onClick();
@@ -81,16 +83,17 @@ export function TextButton({ children, onClick, testId, className = "" }: { chil
 
 /** Consistent screen header: back action, logo, progress. */
 export function TopBar({ back, step, dark }: { back?: { label: string; onClick: () => void; testId?: string }; step?: (typeof STEPS)[number]; dark?: boolean }) {
+  const { compact } = useViewport();
   return (
-    <header className="relative z-10 grid grid-cols-3 items-center">
+    <header className={`relative z-10 grid items-center ${compact ? "grid-cols-[1fr_auto_1fr] gap-2" : "grid-cols-3"}`}>
       <div className="justify-self-start">
         {back && (
-          <TextButton onClick={back.onClick} testId={back.testId ?? "back"}>
-            ←&nbsp;&nbsp;{back.label}
+          <TextButton onClick={back.onClick} testId={back.testId ?? "back"} className={compact ? "min-w-12 text-left text-[18px] tracking-normal" : ""} ariaLabel={back.label}>
+            {compact ? "←" : <>←&nbsp;&nbsp;{back.label}</>}
           </TextButton>
         )}
       </div>
-      <Logo size="text-[max(12px,1.7vh)]" className="justify-self-center" variant={dark ? "light" : "dark"} />
+      <Logo size={compact ? "text-[11px]" : "text-[max(12px,1.7vh)]"} className="justify-self-center" variant={dark ? "light" : "dark"} />
       <div className="justify-self-end">{step && <Progress step={step} />}</div>
     </header>
   );

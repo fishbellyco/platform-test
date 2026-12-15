@@ -34,6 +34,8 @@ export function applyBrandToDocument(b: BrandTheme, doc: Document = document) {
   for (const [k, v] of Object.entries(b.cssVars)) root.style.setProperty(k, v);
   root.dataset.motion = b.motion;
   root.dataset.brand = b.id;
+  doc.title = b.attribution ? `${b.name} · ${b.attribution}` : b.name;
+  doc.querySelector('meta[name="theme-color"]')?.setAttribute("content", b.cssVars["--c-bg"] ?? "#ffffff");
 }
 
 /**

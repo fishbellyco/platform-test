@@ -3,6 +3,7 @@ import { useStore } from "../state/store";
 import { REFERENCE_ASPECT } from "../poses/poses";
 import { resolvedPosesFor } from "../poses/customPose";
 import { sfx } from "../lib/sound";
+import { useViewport } from "../lib/hooks";
 
 /** A lookbook of the four poses for the chosen hand mode, all visible without scrolling. */
 export function PoseSelect() {
@@ -10,14 +11,15 @@ export function PoseSelect() {
   const mode = state.session?.handMode ?? "one";
   const poses = resolvedPosesFor(mode, settings).filter((p) => settings.poses[p.id]?.enabled !== false);
   const copy = brand.copy;
+  const { compact } = useViewport();
   return (
-    <div className="screen-in flex h-full flex-col bg-bg px-[5vw] py-[3.5vh]">
+    <div className={`screen-in flex h-full flex-col bg-bg ${compact ? "safe-pad px-[5vw]" : "px-[5vw] py-[3.5vh]"}`}>
       <TopBar back={{ label: mode === "one" ? copy.hands.one : copy.hands.two, onClick: () => dispatch({ type: "BACK" }) }} step="pose" />
-      <div className="mt-[2.4vh] flex items-end justify-between gap-6">
-        <h1 className="display text-[min(4.2vw,7.6vh)]">{copy.pose.title}</h1>
-        <p className="max-w-[34vw] pb-[0.8vh] text-right text-[max(14px,1.8vh)] text-muted">{copy.pose.subtitle}</p>
+      <div className={compact ? "mt-[1.6vh] flex flex-col items-center gap-1 text-center" : "mt-[2.4vh] flex items-end justify-between gap-6"}>
+        <h1 className={`display ${compact ? "text-[min(8vw,4.2vh)]" : "text-[min(4.2vw,7.6vh)]"}`}>{copy.pose.title}</h1>
+        <p className={compact ? "text-[13px] text-muted" : "max-w-[34vw] pb-[0.8vh] text-right text-[max(14px,1.8vh)] text-muted"}>{copy.pose.subtitle}</p>
       </div>
-      <div className="mt-[2.4vh] grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-x-[2.6vw] gap-y-[2.2vh]">
+      <div className={`grid min-h-0 flex-1 grid-cols-2 grid-rows-2 ${compact ? "mt-[1.8vh] gap-x-[3vw] gap-y-[1.6vh]" : "mt-[2.4vh] gap-x-[2.6vw] gap-y-[2.2vh]"}`}>
         {poses.map((p, i) => (
           <button
             key={p.id}
@@ -47,7 +49,7 @@ export function PoseSelect() {
             </div>
             <div className="mt-[1vh] flex items-baseline gap-[1vw]">
               <span className="eyebrow text-[max(10px,1.15vh)] text-muted">{p.number}</span>
-              <span className="display text-[min(1.9vw,3.4vh)]">{p.name}</span>
+              <span className={`display ${compact ? "text-[13px]" : "text-[min(1.9vw,3.4vh)]"}`}>{p.name}</span>
             </div>
           </button>
         ))}

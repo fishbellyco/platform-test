@@ -22,7 +22,11 @@ export async function listCameras(): Promise<MediaDeviceInfo[]> {
   return all.filter((d) => d.kind === "videoinput");
 }
 
-export async function openCamera(cam: CameraSettings): Promise<MediaStream> {
+/**
+ * `facing` is for phones: with no camera chosen in Admin, ask for the back camera
+ * ("environment") so the customer can photograph the hand that isn't holding the phone.
+ */
+export async function openCamera(cam: CameraSettings, facing?: "environment" | "user"): Promise<MediaStream> {
   if (!navigator.mediaDevices?.getUserMedia) throw new CameraError("unsupported", "Camera API not available");
   const video: MediaTrackConstraints = {
     width: { ideal: cam.width },
@@ -30,13 +34,14 @@ export async function openCamera(cam: CameraSettings): Promise<MediaStream> {
     frameRate: { ideal: 30 },
   };
   if (cam.deviceId) video.deviceId = { exact: cam.deviceId };
+  else if (facing) video.facingMode = { ideal: facing };
   try {
     return await navigator.mediaDevices.getUserMedia({ video, audio: false });
   } catch (e) {
     const name = (e as DOMException)?.name;
     // The configured camera may have been unplugged: fall back to any camera.
     if ((name === "OverconstrainedError" || name === "NotFoundError") && cam.deviceId) {
-      return openCamera({ ...cam, deviceId: null });
+      return openCamera({ ...cam, deviceId: null }, facing);
     }
     if (name === "NotAllowedError" || name === "SecurityError") throw new CameraError("permission", "Camera permission denied");
     if (name === "NotFoundError" || name === "OverconstrainedError") throw new CameraError("not-found", "No camera found");

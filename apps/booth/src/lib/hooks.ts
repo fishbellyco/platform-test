@@ -34,3 +34,39 @@ export function randomId() {
   crypto.getRandomValues(a);
   return Array.from(a, (n) => n.toString(36)).join("");
 }
+
+export type Viewport = {
+  w: number;
+  h: number;
+  /** a phone or tablet held upright (any portrait window under 1000px): screens stack vertically */
+  compact: boolean;
+  /** a phone on its side: too short for any layout, so we ask for it to be turned upright */
+  phoneLandscape: boolean;
+};
+
+function readViewport(): Viewport {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  return { w, h, compact: h >= w && w < 1000, phoneLandscape: h < 500 && w > h };
+}
+
+/** Window size, live. Kiosk screens keep the landscape layout; phones get the compact one. */
+export function useViewport(): Viewport {
+  const [vp, setVp] = useState(readViewport);
+  useEffect(() => {
+    const on = () => setVp(readViewport());
+    window.addEventListener("resize", on);
+    window.addEventListener("orientationchange", on);
+    return () => {
+      window.removeEventListener("resize", on);
+      window.removeEventListener("orientationchange", on);
+    };
+  }, []);
+  return vp;
+}
+
+/** A phone or small tablet (touch first, small screen), as opposed to the booth's touchscreen. */
+export function isHandheld() {
+  const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  return coarse && Math.min(screen.width, screen.height) < 600;
+}
