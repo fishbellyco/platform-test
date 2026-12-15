@@ -92,6 +92,8 @@ export interface BrandTheme {
     approved: boolean;
     /** name shown inside the clearly labelled placeholder */
     placeholderText: string;
+    /** square brand mark (used as the browser/home-screen icon) */
+    badge?: string | null;
     /** true when the text itself is the brand's own wordmark (no placeholder label needed) */
     textIsWordmark?: boolean;
   };

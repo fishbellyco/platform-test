@@ -36,6 +36,19 @@ export function applyBrandToDocument(b: BrandTheme, doc: Document = document) {
   root.dataset.brand = b.id;
   doc.title = b.attribution ? `${b.name} · ${b.attribution}` : b.name;
   doc.querySelector('meta[name="theme-color"]')?.setAttribute("content", b.cssVars["--c-bg"] ?? "#ffffff");
+  for (const rel of ["icon", "apple-touch-icon"]) {
+    let link = doc.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
+    if (!b.logo.badge) {
+      link?.remove();
+      continue;
+    }
+    if (!link) {
+      link = doc.createElement("link");
+      link.rel = rel;
+      doc.head.appendChild(link);
+    }
+    link.href = b.logo.badge;
+  }
 }
 
 /**

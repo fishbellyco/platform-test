@@ -93,10 +93,8 @@ Townhouse (`src/brands/townhouse/`):
 
 **Missing approved assets** (also listed in Admin › Partner brand):
 
-- The approved Townhouse logo is missing. The kit has no logo files, so a clearly labelled "LOGO PLACEHOLDER" is shown instead.
-  - Real prints are **blocked** while the placeholder is in use. The customer sees a "We couldn't print your card" screen; staff see the reason.
-  - Dev-mode simulations still work. Admin › Partner brand › "Print with placeholder logo" allows internal test prints.
-  - To install the logo: put `logo-dark.svg` (for light backgrounds) and `logo-light.svg` (for dark backgrounds) in `public/brands/townhouse/`. In `src/brands/townhouse/theme.json`, set `logo.dark` / `logo.light` to `/brands/townhouse/logo-dark.svg` / `/brands/townhouse/logo-light.svg` and set `approvedAssetsMissing` to `false`.
+- The Townhouse logo is installed from the supplied PNGs: the wordmark (`logo-dark.png`, white copy `logo-light.png`) in every logo slot on screen and on cards, and the round badge (`logo-badge-*.png`) as the browser / home-screen icon. Transparent margins were trimmed; the artwork is unchanged. A vector (SVG) version would still be ideal.
+  - If a theme has no logo files, a labelled "LOGO PLACEHOLDER" is shown and real prints are blocked (Admin › Partner brand › "Print with placeholder logo" allows internal test prints).
 - Licensed Townhouse fonts are missing; the kit's Georgia / Arial are used.
 - The palette, frames, stickers and copy are all provisional until Townhouse approves them.
 - No artwork was supplied for three stickers on the approved list: Tortoiseshell hair clip, White lily and Bridal bouquet. They are left out.

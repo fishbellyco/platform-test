@@ -37,7 +37,7 @@ const stickers: StickerDef[] = TOWNHOUSE_STICKER_ASSETS.map((a) => ({
   parts: [{ image: a.url, content: a.content, aspect: a.width / a.height }],
 }));
 
-const logo = kit.logo as { dark: string | null; light: string | null; approvedAssetsMissing: boolean };
+const logo = kit.logo as { dark: string | null; light: string | null; badge?: string | null; approvedAssetsMissing: boolean };
 
 export const townhouse: BrandTheme = {
   id: "townhouse",
@@ -46,6 +46,7 @@ export const townhouse: BrandTheme = {
   logo: {
     dark: logo.dark,
     light: logo.light,
+    badge: logo.badge ?? null,
     approved: !logo.approvedAssetsMissing && !!logo.dark && !!logo.light,
     placeholderText: "Townhouse",
   },
@@ -237,8 +238,7 @@ export const townhouse: BrandTheme = {
   ],
   handImages: { one: "/poses/main-character.jpg", two: "/poses/double-take.jpg" },
   missingAssets: [
-    "Approved Townhouse logo, dark version (expected at public/brands/townhouse/logo-dark.svg): a labelled placeholder is shown instead",
-    "Approved Townhouse logo, light version (expected at public/brands/townhouse/logo-light.svg): a labelled placeholder is shown instead",
+    "Townhouse logo as vector (SVG): the supplied PNGs print sharply at card size, but an SVG would be ideal",
     "Licensed Townhouse fonts: using Georgia / Arial fallbacks from the asset kit",
     "Approved colour palette: the kit's colours are marked provisional",
     ...TOWNHOUSE_STICKERS_MISSING.map((n) => `${n} sticker: on the approved list, but no artwork was supplied`),

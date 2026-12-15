@@ -17,10 +17,11 @@
     "sans": "Arial, sans-serif"
   },
   "logo": {
-    "dark": null,
-    "light": null,
-    "approvedAssetsMissing": true,
-    "_note": "Put approved files in public/brands/townhouse/ and set e.g. \"/brands/townhouse/logo-dark.svg\"; then set approvedAssetsMissing to false."
+    "dark": "/brands/townhouse/logo-dark.png",
+    "light": "/brands/townhouse/logo-light.png",
+    "badge": "/brands/townhouse/logo-badge-dark.png",
+    "approvedAssetsMissing": false,
+    "_note": "Supplied Townhouse wordmark and badge (black). Transparent margins trimmed; the -light files are the same artwork in white for dark backgrounds."
   },
   "_source": "Townhouse x Fishbelly asset kit (curated sticker update). Stickers: the approved sticker PNGs in public/brands/townhouse/sticker-library (sticker-manifest.json, scripts/import_stickers.py). Frames follow docs/brands/townhouse/FRAME_OVERVIEW.jpg (see frames.ts)."
 }
