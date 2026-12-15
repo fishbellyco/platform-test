@@ -84,10 +84,11 @@ Townhouse (`src/brands/townhouse/`):
 - **12 frames** (`frames.ts`) are vector recreations of `docs/brands/townhouse/FRAME_OVERVIEW.jpg`, drawn on a 638 × 1011 grid and scaled to the card:
   - each has its own photo window (rectangle, oval or quatrefoil);
   - the Townhouse logo, date and card number sit on a locked layer above the customer's stickers and text.
-- **49 PNG stickers** (`public/brands/townhouse/stickers/`, listed in `sticker-manifest.json` and `stickers.ts`):
-  - grouped as Chic, Playful and Life moments;
-  - drawn as supplied: original proportions, colours and borders, with no added borders or shadows;
-  - one clean-up: many stickers cut from the kit's sheets carried a strip of sheet paper and drop shadow under their white border, which showed as a white smear on dark frames. `scripts/clean_sticker_shadows.py` removes it, plus the stray pieces of neighbouring stickers caught in the Bridal Bouquet, Baby Bottle and Croissant cut-outs, by making those pixels transparent only (run it on the kit's originals: `python3 -I scripts/clean_sticker_shadows.py KIT/public/brands/townhouse public/brands/townhouse`); the artwork and the sticker's own border are unchanged. The kit's untouched originals are in the asset kit.
+- **49 approved PNG stickers** (`public/brands/townhouse/sticker-library/`, listed in `sticker-manifest.json` and the generated `stickers.ts`):
+  - the supplied files, **byte for byte** (each copy is checked against the original's SHA-256; only the file name changes, to the sticker id). `scripts/import_stickers.py SOURCE_DIR` re-imports them; the brief's id / name / category list is at its top;
+  - filters in the studio: All (default), Everyday (15), Decorate (16), Occasions (18);
+  - drawn from the full-resolution PNG in the editor, thumbnails and print, with high-quality smoothing and no borders, shadows, masks or filters added;
+  - sized by their **visible artwork**, not their PNG canvas: the import measures the box around pixels with alpha ≥ 16 (some files carry wide transparent margins). The whole PNG is still drawn, unclipped. On the card every sticker covers about the same area (~14 mm square), sparse shapes such as the chrome sparkle a little more, and the wordmark is capped at 26 mm wide. New stickers start at a photo corner, inside the card.
 - **Photos are captured in portrait** (4:5).
 
 **Missing approved assets** (also listed in Admin › Partner brand):
@@ -98,7 +99,7 @@ Townhouse (`src/brands/townhouse/`):
   - To install the logo: put `logo-dark.svg` (for light backgrounds) and `logo-light.svg` (for dark backgrounds) in `public/brands/townhouse/`. In `src/brands/townhouse/theme.json`, set `logo.dark` / `logo.light` to `/brands/townhouse/logo-dark.svg` / `/brands/townhouse/logo-light.svg` and set `approvedAssetsMissing` to `false`.
 - Licensed Townhouse fonts are missing; the kit's Georgia / Arial are used.
 - The palette, frames, stickers and copy are all provisional until Townhouse approves them.
-- The "Townhouse Wordmark" sticker is illustrative artwork from the kit and must be replaced before launch.
+- No artwork was supplied for three stickers on the approved list: Tortoiseshell hair clip, White lily and Bridal bouquet. They are left out.
 
 ## Phones and tablets
 

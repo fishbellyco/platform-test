@@ -22,5 +22,5 @@
     "approvedAssetsMissing": true,
     "_note": "Put approved files in public/brands/townhouse/ and set e.g. \"/brands/townhouse/logo-dark.svg\"; then set approvedAssetsMissing to false."
   },
-  "_source": "Townhouse x Fishbelly asset kit (curated sticker update). Stickers: public/brands/townhouse/sticker-manifest.json. Frames follow docs/brands/townhouse/FRAME_OVERVIEW.jpg (see frames.ts)."
+  "_source": "Townhouse x Fishbelly asset kit (curated sticker update). Stickers: the approved sticker PNGs in public/brands/townhouse/sticker-library (sticker-manifest.json, scripts/import_stickers.py). Frames follow docs/brands/townhouse/FRAME_OVERVIEW.jpg (see frames.ts)."
 }

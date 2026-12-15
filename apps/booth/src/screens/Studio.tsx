@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "../state/store";
 import { currentDesign } from "../state/machine";
 import { CardStage, type CardMeta } from "../studio/CardStage";
-import { countChars, MAX_TEXT_CHARS, newId, type ElementPatch, type DesignOp, type FontKey, type TextElement } from "../studio/design";
+import { countChars, MAX_TEXT_CHARS, newId, STICKER_BASE_MM, type ElementPatch, type DesignOp, type FontKey, type TextElement } from "../studio/design";
 import { layoutForFrame } from "../studio/frames";
 import { brandStickers, frameFor } from "../brands";
 import { FrameThumb, StickerThumb } from "../components/Thumbs";
@@ -15,12 +15,13 @@ import { formatCardDate } from "../config/card";
 
 type Tab = "frames" | "stickers" | "text";
 
-const STICKER_CATEGORY_LABELS: Record<string, string> = {
-  chic: "Chic",
-  playful: "Playful",
-  "life-moments": "Life moments",
-  fishbelly: "Your stickers",
-};
+type StickerFilter = "all" | "everyday" | "decorate" | "occasions";
+const STICKER_FILTERS: { id: StickerFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "everyday", label: "Everyday" },
+  { id: "decorate", label: "Decorate" },
+  { id: "occasions", label: "Occasions" },
+];
 
 export { useViewport } from "../lib/hooks";
 
@@ -141,7 +142,18 @@ export function Studio() {
 
   const addSticker = (stickerId: string, at?: { x: number; y: number }) => {
     const id = newId("st");
-    const spot = at ?? spawnPoint("sticker");
+    let spot = at ?? spawnPoint("sticker");
+    if (!at) {
+      // keep a new sticker wholly on the card (wide ones such as the wordmark included)
+      const def = stickers.find((st) => st.id === stickerId);
+      const w = STICKER_BASE_MM * (def?.size ?? 1);
+      const h = (w * (def?.h ?? 100)) / 100;
+      const m = 3;
+      spot = {
+        x: Math.min(layout.width - w / 2 - m, Math.max(w / 2 + m, spot.x)),
+        y: Math.min(layout.height - h / 2 - m, Math.max(h / 2 + m, spot.y)),
+      };
+    }
     op({
       op: "add",
       element: {
@@ -224,11 +236,13 @@ export function Studio() {
   };
 
   const stickers = useMemo(() => brandStickers(brand).filter((s) => !settings.library.disabledStickers.includes(s.id)), [brand, settings.library.disabledStickers]);
-  const stickerGroups = useMemo(() => {
-    const m = new Map<string, typeof stickers>();
-    for (const st of stickers) m.set(st.category, [...(m.get(st.category) ?? []), st]);
-    return [...m.entries()];
-  }, [stickers]);
+  const [stickerFilter, setStickerFilter] = useState<StickerFilter>("all");
+  // the filter row only appears when the theme's stickers use these categories
+  const hasFilters = useMemo(() => stickers.some((st) => STICKER_FILTERS.some((f) => f.id === st.category)), [stickers]);
+  const shownStickers = useMemo(
+    () => (!hasFilters || stickerFilter === "all" ? stickers : stickers.filter((st) => st.category === stickerFilter)),
+    [stickers, stickerFilter, hasFilters],
+  );
   const frames = brand.frames.filter((f) => !settings.library.disabledFrames.includes(f.id));
   const frame = frameFor(design.frameId, brand);
 
@@ -295,29 +309,51 @@ export function Studio() {
         </div>
       )}
       {tab === "stickers" && (
-        <div className="flex flex-col gap-[1.6vh]" data-testid="sticker-list">
-          {stickerGroups.map(([cat, list]) => (
-            <div key={cat}>
-              {stickerGroups.length > 1 && (
-                <div className={`mb-[0.8vh] ${calm ? "eyebrow text-[max(10px,1.2vh)] text-muted" : "text-[1.6vh] font-black uppercase"}`}>{STICKER_CATEGORY_LABELS[cat] ?? cat}</div>
-              )}
-              <div className="grid grid-cols-5 gap-2">
-                {list.map((s) => (
-                  <button
-                    key={s.id}
-                    data-testid={`sticker-${s.id}`}
-                    onPointerDown={startPaletteDrag(s.id)}
-                    className={`flex aspect-square items-center justify-center active:scale-95 ${calm ? "bg-bg transition-transform duration-200" : "rounded-2xl bg-blush"}`}
-                    style={{ touchAction: "none" }}
-                    aria-label={s.name}
-                    title={s.name}
-                  >
-                    <StickerThumb def={s} size={Math.round(compact ? Math.min(vp.h * 0.085, vp.w * 0.13) : vp.h * 0.085)} />
-                  </button>
-                ))}
-              </div>
+        <div className="flex flex-col gap-[1.8vh]" data-testid="sticker-list">
+          {hasFilters && (
+            <div className={compact ? "grid grid-cols-4 gap-1.5" : "flex flex-wrap gap-2"} role="tablist" aria-label="Sticker filters">
+              {STICKER_FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={stickerFilter === f.id}
+                  data-testid={`sticker-filter-${f.id}`}
+                  style={compact ? { letterSpacing: "0.06em" } : undefined}
+                  onClick={() => {
+                    sfx.tap();
+                    setStickerFilter(f.id);
+                  }}
+                  className={
+                    calm
+                      ? `eyebrow min-h-10 border transition-colors ${compact ? "px-0 text-[10px]" : "px-[1.1em] text-[max(10px,1.2vh)]"} duration-300 ${stickerFilter === f.id ? "border-ink bg-ink text-bg" : "border-line text-muted"}`
+                      : `chip px-4 py-2 text-[1.6vh] font-black uppercase ${stickerFilter === f.id ? "bg-ink text-cream" : "bg-cream"}`
+                  }
+                >
+                  {f.label}
+                </button>
+              ))}
             </div>
-          ))}
+          )}
+          {/* stickers sit straight on the panel: no boxes, no captions; wide ones take two cells */}
+          <div className={`grid grid-flow-row-dense gap-x-[max(8px,1vw)] gap-y-[max(8px,1.4vh)] ${compact ? "grid-cols-4" : "grid-cols-5"}`}>
+            {shownStickers.map((s) => {
+              const wide = s.h < 50;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  data-testid={`sticker-${s.id}`}
+                  onPointerDown={startPaletteDrag(s.id)}
+                  className={`flex items-center justify-center transition-transform duration-200 active:scale-95 ${wide ? "col-span-2 aspect-[2/1]" : "aspect-square"}`}
+                  style={{ touchAction: "none" }}
+                  aria-label={s.name}
+                >
+                  <StickerThumb def={s} fill balanced />
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
       {tab === "text" && (
@@ -397,7 +433,11 @@ export function Studio() {
     <>
     {ghost && (
       <div className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2" style={{ left: ghost.x, top: ghost.y }}>
-        <StickerThumb def={stickers.find((s) => s.id === ghost.stickerId)!} size={Math.round(13 * scale * (stickers.find((s) => s.id === ghost.stickerId)?.size ?? 1))} />
+        {(() => {
+          const def = stickers.find((s) => s.id === ghost.stickerId)!;
+          const w = STICKER_BASE_MM * scale * (def.size ?? 1);
+          return <StickerThumb def={def} size={Math.round(Math.max(w, (w * def.h) / 100))} pad={1} />;
+        })()}
       </div>
     )}
     {confirmReset && (

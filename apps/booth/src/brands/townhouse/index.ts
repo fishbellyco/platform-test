@@ -6,22 +6,35 @@
 import kit from "./theme.json";
 import type { BrandTheme } from "../types";
 import type { StickerDef } from "../../studio/stickers";
-import { TOWNHOUSE_STICKER_ASSETS } from "./stickers";
+import { TOWNHOUSE_STICKER_ASSETS, TOWNHOUSE_STICKERS_MISSING } from "./stickers";
+import { STICKER_BASE_MM } from "../../studio/design";
 import { TOWNHOUSE_FRAMES, TOWNHOUSE_SWATCHES, TH, TH_SANS, TH_SERIF } from "./frames";
 
 const C = kit.colors;
 
-// Stickers that read too small at the standard width (a wide, short wordmark).
-const STICKER_SIZE: Record<string, number> = { "townhouse-wordmark": 1.3 };
+/**
+ * Balanced sizes on the card. Every sticker is sized by its visible artwork (not its PNG
+ * canvas, which may carry transparent margins) so that it covers about the same area,
+ * ~14 mm square: wide ones stay wide, tall ones stay tall. Sparse shapes (the chrome
+ * sparkle) get up to a quarter more so they don't look undersized next to solid ones.
+ */
+const STICKER_TARGET_MM = 14;
+const STICKER_MAX_W_MM = 26; // the wordmark stays well inside the 54 mm card
+function balancedSize(a: (typeof TOWNHOUSE_STICKER_ASSETS)[number]) {
+  const [, , cw, ch] = a.content;
+  const hr = (ch * a.height) / (cw * a.width); // visible height / width
+  const sparse = Math.min(1.25, Math.max(0.92, (a.coverage / 0.65) ** -0.3));
+  const w = Math.min(STICKER_MAX_W_MM, (STICKER_TARGET_MM * sparse) / Math.sqrt(hr));
+  return { h: 100 * hr, size: w / STICKER_BASE_MM };
+}
 
-// The supplied PNG stickers, as they are: width is 100 units, height keeps the artwork's proportions.
+// The approved PNG stickers, drawn as supplied (see scripts/import_stickers.py).
 const stickers: StickerDef[] = TOWNHOUSE_STICKER_ASSETS.map((a) => ({
   id: `th-${a.id}`,
   name: a.name,
   category: a.category,
-  h: (100 * a.height) / a.width,
-  size: STICKER_SIZE[a.id],
-  parts: [{ image: a.url }],
+  ...balancedSize(a),
+  parts: [{ image: a.url, content: a.content, aspect: a.width / a.height }],
 }));
 
 const logo = kit.logo as { dark: string | null; light: string | null; approvedAssetsMissing: boolean };
@@ -228,7 +241,7 @@ export const townhouse: BrandTheme = {
     "Approved Townhouse logo, light version (expected at public/brands/townhouse/logo-light.svg): a labelled placeholder is shown instead",
     "Licensed Townhouse fonts: using Georgia / Arial fallbacks from the asset kit",
     "Approved colour palette: the kit's colours are marked provisional",
-    "Townhouse Wordmark sticker: illustrative artwork from the kit, to be replaced with approved logo artwork before launch",
+    ...TOWNHOUSE_STICKERS_MISSING.map((n) => `${n} sticker: on the approved list, but no artwork was supplied`),
     "Partner approval of frames, stickers and copy",
   ],
 };

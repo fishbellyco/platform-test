@@ -15,12 +15,21 @@ export type StickerPart =
       font: "serif" | "sans";
       rotate?: number;
     }
-  | { image: string };
+  | {
+      image: string;
+      /**
+       * Box around the visible artwork, as fractions of the PNG canvas (x, y, w, h), and the
+       * canvas aspect (width / height). The sticker's 100-unit box is fitted to this box; the
+       * whole PNG is still drawn around it, unclipped. Without it the whole canvas is the box.
+       */
+      content?: [number, number, number, number];
+      aspect?: number;
+    };
 
 export interface StickerDef {
   id: string;
   name: string;
-  category: "cute" | "glam" | "doodle" | "words" | "fishbelly" | "brand" | "chic" | "playful" | "life-moments";
+  category: "cute" | "glam" | "doodle" | "words" | "fishbelly" | "brand" | "everyday" | "decorate" | "occasions";
   /** box size in units; width is always 100 */
   h: number;
   /** size on the card relative to the standard sticker width (default 1) */
@@ -365,8 +374,15 @@ export function drawSticker(ctx: CanvasRenderingContext2D, def: StickerDef, widt
         imgCache.set(p.image, img);
       }
       if (img.complete && img.naturalWidth) {
+        ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(img, 0, 0, 100, h);
+        if (p.content && p.aspect) {
+          // full-resolution PNG, drawn whole; its visible artwork lands on the 100 x h box
+          const [cx, cy, cw] = p.content;
+          const fullW = 100 / cw;
+          const fullH = fullW / p.aspect;
+          ctx.drawImage(img, -cx * fullW, -cy * fullH, fullW, fullH);
+        } else ctx.drawImage(img, 0, 0, 100, h);
       }
       else img.addEventListener("load", () => onAsset?.(), { once: true });
     }

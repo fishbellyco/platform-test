@@ -1,345 +1,845 @@
-[
-  {
-    "id": "townhouse-wordmark",
-    "name": "Townhouse Wordmark",
-    "category": "chic",
-    "asset": "stickers/townhouse-wordmark.png",
-    "provisionalLogo": true
+{
+  "skipped": {
+    "Glossy Pink Heart Sticker.png": "earlier revision of pink-heart.png (same design)"
   },
-  {
-    "id": "chrome-sparkle",
-    "name": "Chrome Sparkle",
-    "category": "chic",
-    "asset": "stickers/chrome-sparkle.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "sunglasses",
-    "name": "Sunglasses",
-    "category": "chic",
-    "asset": "stickers/sunglasses.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "tortoiseshell-clip",
-    "name": "Tortoiseshell Clip",
-    "category": "chic",
-    "asset": "stickers/tortoiseshell-clip.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "fresh-set",
-    "name": "Fresh Set",
-    "category": "chic",
-    "asset": "stickers/fresh-set.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "ten-out-of-ten",
-    "name": "Ten Out Of Ten",
-    "category": "chic",
-    "asset": "stickers/ten-out-of-ten.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "martini",
-    "name": "Martini",
-    "category": "chic",
-    "asset": "stickers/martini.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "chrome-heart",
-    "name": "Chrome Heart",
-    "category": "chic",
-    "asset": "stickers/chrome-heart.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "lipstick-kiss",
-    "name": "Lipstick Kiss",
-    "category": "chic",
-    "asset": "stickers/lipstick-kiss.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "dice",
-    "name": "Dice",
-    "category": "chic",
-    "asset": "stickers/dice.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "eight-ball",
-    "name": "Eight Ball",
-    "category": "chic",
-    "asset": "stickers/eight-ball.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "dachshund",
-    "name": "Dachshund",
-    "category": "chic",
-    "asset": "stickers/dachshund.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "takeaway-coffee",
-    "name": "Takeaway Coffee",
-    "category": "chic",
-    "asset": "stickers/takeaway-coffee.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "white-lily",
-    "name": "White Lily",
-    "category": "chic",
-    "asset": "stickers/white-lily.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "cherries",
-    "name": "Cherries",
-    "category": "playful",
-    "asset": "stickers/cherries.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "winking-cat",
-    "name": "Winking Cat",
-    "category": "playful",
-    "asset": "stickers/winking-cat.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "pink-heart",
-    "name": "Pink Heart",
-    "category": "playful",
-    "asset": "stickers/pink-heart.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "cat-in-sunglasses",
-    "name": "Cat In Sunglasses",
-    "category": "playful",
-    "asset": "stickers/cat-in-sunglasses.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "pearl-heart",
-    "name": "Pearl Heart",
-    "category": "playful",
-    "asset": "stickers/pearl-heart.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "disco-ball",
-    "name": "Disco Ball",
-    "category": "playful",
-    "asset": "stickers/disco-ball.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "nail-polish",
-    "name": "Nail Polish",
-    "category": "playful",
-    "asset": "stickers/nail-polish.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "crystal-heart",
-    "name": "Crystal Heart",
-    "category": "playful",
-    "asset": "stickers/crystal-heart.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "graphic-flower",
-    "name": "Graphic Flower",
-    "category": "playful",
-    "asset": "stickers/graphic-flower.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "satin-bow",
-    "name": "Satin Bow",
-    "category": "life-moments",
-    "asset": "stickers/satin-bow.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "wedding-rings",
-    "name": "Wedding Rings",
-    "category": "life-moments",
-    "asset": "stickers/wedding-rings.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "engagement-ring",
-    "name": "Engagement Ring",
-    "category": "life-moments",
-    "asset": "stickers/engagement-ring.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "champagne",
-    "name": "Champagne",
-    "category": "life-moments",
-    "asset": "stickers/champagne.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "bridal-veil",
-    "name": "Bridal Veil",
-    "category": "life-moments",
-    "asset": "stickers/bridal-veil.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "wedding-cake",
-    "name": "Wedding Cake",
-    "category": "life-moments",
-    "asset": "stickers/wedding-cake.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "bridal-bouquet",
-    "name": "Bridal Bouquet",
-    "category": "life-moments",
-    "asset": "stickers/bridal-bouquet.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "red-hearts",
-    "name": "Red Hearts",
-    "category": "life-moments",
-    "asset": "stickers/red-hearts.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "flight-polaroid",
-    "name": "Flight Polaroid",
-    "category": "life-moments",
-    "asset": "stickers/flight-polaroid.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "airplane",
-    "name": "Airplane",
-    "category": "life-moments",
-    "asset": "stickers/airplane.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "luggage-tag",
-    "name": "Luggage Tag",
-    "category": "life-moments",
-    "asset": "stickers/luggage-tag.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "suitcase",
-    "name": "Suitcase",
-    "category": "life-moments",
-    "asset": "stickers/suitcase.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "palm-tree",
-    "name": "Palm Tree",
-    "category": "life-moments",
-    "asset": "stickers/palm-tree.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "beach-umbrella",
-    "name": "Beach Umbrella",
-    "category": "life-moments",
-    "asset": "stickers/beach-umbrella.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "coastal-stamp",
-    "name": "Coastal Stamp",
-    "category": "life-moments",
-    "asset": "stickers/coastal-stamp.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "croissant",
-    "name": "Croissant",
-    "category": "life-moments",
-    "asset": "stickers/croissant.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "espresso",
-    "name": "Espresso",
-    "category": "life-moments",
-    "asset": "stickers/espresso.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "digital-camera",
-    "name": "Digital Camera",
-    "category": "life-moments",
-    "asset": "stickers/digital-camera.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "sunset-polaroid",
-    "name": "Sunset Polaroid",
-    "category": "life-moments",
-    "asset": "stickers/sunset-polaroid.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "four-leaf-clover",
-    "name": "Four Leaf Clover",
-    "category": "life-moments",
-    "asset": "stickers/four-leaf-clover.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "new-home-keys",
-    "name": "New Home Keys",
-    "category": "life-moments",
-    "asset": "stickers/new-home-keys.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "graduation-cap",
-    "name": "Graduation Cap",
-    "category": "life-moments",
-    "asset": "stickers/graduation-cap.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "diploma",
-    "name": "Diploma",
-    "category": "life-moments",
-    "asset": "stickers/diploma.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "birthday-cake",
-    "name": "Birthday Cake",
-    "category": "life-moments",
-    "asset": "stickers/birthday-cake.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "baby-bottle",
-    "name": "Baby Bottle",
-    "category": "life-moments",
-    "asset": "stickers/baby-bottle.png",
-    "provisionalLogo": false
-  },
-  {
-    "id": "silver-star-balloon",
-    "name": "Silver Star Balloon",
-    "category": "life-moments",
-    "asset": "stickers/silver-star-balloon.png",
-    "provisionalLogo": false
-  }
-]
+  "missing": [
+    "Tortoiseshell hair clip",
+    "White lily",
+    "Bridal bouquet"
+  ],
+  "stickers": [
+    {
+      "id": "cherries",
+      "name": "Cherries",
+      "category": "everyday",
+      "file": "sticker-library/cherries.png",
+      "source": "Glossy Cherry Pair with Leaf Sticker.png",
+      "sha256": "d8fc21eb8b0924bd60df0f9b4a884532b4d9f3f7b7f63720c087177aaa14c680",
+      "width": 1536,
+      "height": 1024,
+      "content": [
+        0.20833,
+        0.03125,
+        0.58008,
+        0.95508
+      ],
+      "coverage": 0.582
+    },
+    {
+      "id": "winking-cat",
+      "name": "Winking cat",
+      "category": "everyday",
+      "file": "sticker-library/winking-cat.png",
+      "source": "winking-cat.png",
+      "sha256": "dbd16afc1eb3a59a022881374ec7c7ed5f5c7aeb1d11ffc6b4e872e4f628d38a",
+      "width": 492,
+      "height": 467,
+      "content": [
+        0.01626,
+        0.01713,
+        0.96748,
+        0.96574
+      ],
+      "coverage": 0.779
+    },
+    {
+      "id": "cat-in-sunglasses",
+      "name": "Cat in sunglasses",
+      "category": "everyday",
+      "file": "sticker-library/cat-in-sunglasses.png",
+      "source": "White Cat in Red Cat-Eye Sunglasses.png",
+      "sha256": "3f9204dca9474ab772168206a53f22399481a9d7375ef600b02f49554b77590e",
+      "width": 1283,
+      "height": 1226,
+      "content": [
+        0.05924,
+        0.05139,
+        0.88075,
+        0.90131
+      ],
+      "coverage": 0.775
+    },
+    {
+      "id": "dachshund",
+      "name": "Dachshund",
+      "category": "everyday",
+      "file": "sticker-library/dachshund.png",
+      "source": "dachshund.png",
+      "sha256": "3c286fb8b9119f947e37885278f93a1a06b6150ca11173b60884449480c4ba12",
+      "width": 620,
+      "height": 380,
+      "content": [
+        0.0129,
+        0.02368,
+        0.97419,
+        0.95526
+      ],
+      "coverage": 0.486
+    },
+    {
+      "id": "martini",
+      "name": "Martini",
+      "category": "everyday",
+      "file": "sticker-library/martini.png",
+      "source": "Martini Glass with Olive Garnish Sticker.png",
+      "sha256": "0d3a1a9f8224a6f7edb00ee72583650ec79fe74b0128af97e89af35ab0db53c1",
+      "width": 1536,
+      "height": 1024,
+      "content": [
+        0.2474,
+        0.04102,
+        0.49284,
+        0.91699
+      ],
+      "coverage": 0.461
+    },
+    {
+      "id": "sunglasses",
+      "name": "Sunglasses",
+      "category": "everyday",
+      "file": "sticker-library/sunglasses.png",
+      "source": "sunglasses.png",
+      "sha256": "a5929148e06050bf6fdb3a13604693e209966439d339ddecd53d0f69f546295f",
+      "width": 539,
+      "height": 213,
+      "content": [
+        0.00371,
+        0.00939,
+        0.99258,
+        0.98122
+      ],
+      "coverage": 0.793
+    },
+    {
+      "id": "nail-polish",
+      "name": "Nail polish",
+      "category": "everyday",
+      "file": "sticker-library/nail-polish.png",
+      "source": "Glossy Red Nail Polish Sticker.png",
+      "sha256": "7d720f2231e49fbb16f6f32f3169dc01b7a8e31eacb549838e2773ad450afc0b",
+      "width": 1148,
+      "height": 1371,
+      "content": [
+        0.18031,
+        0.062,
+        0.63763,
+        0.86652
+      ],
+      "coverage": 0.775
+    },
+    {
+      "id": "takeaway-coffee",
+      "name": "Takeaway coffee",
+      "category": "everyday",
+      "file": "sticker-library/takeaway-coffee.png",
+      "source": "takeaway-coffee.png",
+      "sha256": "2d27aac3d11cedc725a3da8669ed7006e693b9025aa04ae06299881160fcd7b7",
+      "width": 391,
+      "height": 480,
+      "content": [
+        0.00512,
+        0.00417,
+        0.98977,
+        0.99167
+      ],
+      "coverage": 0.765
+    },
+    {
+      "id": "espresso",
+      "name": "Espresso",
+      "category": "everyday",
+      "file": "sticker-library/espresso.png",
+      "source": "espresso.png",
+      "sha256": "1a05acd96d96adbc9448517ecc924c9e5b2e3c2a307e7bb93862f04d413e47ea",
+      "width": 386,
+      "height": 295,
+      "content": [
+        0.01036,
+        0.01017,
+        0.98187,
+        0.97966
+      ],
+      "coverage": 0.696
+    },
+    {
+      "id": "croissant",
+      "name": "Croissant",
+      "category": "everyday",
+      "file": "sticker-library/croissant.png",
+      "source": "croissant.png",
+      "sha256": "c0932aea09681a9390f64d6bac32e7130f83a0f984524373a04ce29ac40e5928",
+      "width": 410,
+      "height": 302,
+      "content": [
+        0.00732,
+        0.00993,
+        0.98537,
+        0.97682
+      ],
+      "coverage": 0.542
+    },
+    {
+      "id": "digital-camera",
+      "name": "Digital camera",
+      "category": "everyday",
+      "file": "sticker-library/digital-camera.png",
+      "source": "digital-camera.png",
+      "sha256": "84a2e696b1b3c73673eafb2f665de9b6058bdbe61d431680ca333abdecd850b9",
+      "width": 329,
+      "height": 227,
+      "content": [
+        0.00912,
+        0.01322,
+        0.98176,
+        0.96916
+      ],
+      "coverage": 0.942
+    },
+    {
+      "id": "dice",
+      "name": "Dice",
+      "category": "everyday",
+      "file": "sticker-library/dice.png",
+      "source": "dice.png",
+      "sha256": "3bec714010d9987dfe4fa4c08e5a2cdbded7eaf58e86e0bb29c4abe2cd8d23ee",
+      "width": 497,
+      "height": 423,
+      "content": [
+        0.00402,
+        0.00473,
+        0.99195,
+        0.99054
+      ],
+      "coverage": 0.621
+    },
+    {
+      "id": "eight-ball",
+      "name": "Eight ball",
+      "category": "everyday",
+      "file": "sticker-library/eight-ball.png",
+      "source": "eight-ball.png",
+      "sha256": "24efd6473fa0056d1a144c3a1c70bec713f39afa8c65f0daa8ea0a777fa43600",
+      "width": 377,
+      "height": 389,
+      "content": [
+        0.00531,
+        0.00514,
+        0.98939,
+        0.98972
+      ],
+      "coverage": 0.767
+    },
+    {
+      "id": "lipstick-kiss",
+      "name": "Lipstick kiss",
+      "category": "everyday",
+      "file": "sticker-library/lipstick-kiss.png",
+      "source": "lipstick-kiss.png",
+      "sha256": "fa48253e36f80b2af4d66d1f0d39c49d9603d7689b673183118375b654c96277",
+      "width": 481,
+      "height": 365,
+      "content": [
+        0.00416,
+        0.00548,
+        0.99168,
+        0.98904
+      ],
+      "coverage": 0.721
+    },
+    {
+      "id": "strawberry",
+      "name": "Strawberry",
+      "category": "everyday",
+      "file": "sticker-library/strawberry.png",
+      "source": "Glossy Realistic Strawberry Sticker.png",
+      "sha256": "cff21bddfb8d4cc5b795569ba3c73e7ae0650917a2ae2e5e965e610189bb7e62",
+      "width": 1263,
+      "height": 1246,
+      "content": [
+        0.14885,
+        0.04013,
+        0.67379,
+        0.88443
+      ],
+      "coverage": 0.659
+    },
+    {
+      "id": "townhouse-wordmark",
+      "name": "Townhouse wordmark",
+      "category": "decorate",
+      "file": "sticker-library/townhouse-wordmark.png",
+      "source": "townhouse-wordmark.png",
+      "sha256": "6902f38eeaeb97c1b223e5cffb9a8cb9d74b6da44584fb40554068e63398496e",
+      "width": 696,
+      "height": 185,
+      "content": [
+        0.00287,
+        0.01081,
+        0.99425,
+        0.97838
+      ],
+      "coverage": 0.957
+    },
+    {
+      "id": "chrome-sparkle",
+      "name": "Chrome sparkle",
+      "category": "decorate",
+      "file": "sticker-library/chrome-sparkle.png",
+      "source": "chrome-sparkle.png",
+      "sha256": "0f11d07679634658f75130a9d4ead4c5c7f2fc092e345da1a7b21324d9db0e79",
+      "width": 319,
+      "height": 416,
+      "content": [
+        0.03135,
+        0.02404,
+        0.9373,
+        0.95192
+      ],
+      "coverage": 0.198
+    },
+    {
+      "id": "chrome-heart",
+      "name": "Chrome heart",
+      "category": "decorate",
+      "file": "sticker-library/chrome-heart.png",
+      "source": "Shiny Chrome Heart Sticker.png",
+      "sha256": "655e04b2b31f220d769f804e893c83966aac9f1d61881870c0be3a8bd3860eb3",
+      "width": 1381,
+      "height": 1139,
+      "content": [
+        0.04779,
+        0.03512,
+        0.9008,
+        0.94557
+      ],
+      "coverage": 0.439
+    },
+    {
+      "id": "glossy-pink-heart",
+      "name": "Glossy pink heart",
+      "category": "decorate",
+      "file": "sticker-library/glossy-pink-heart.png",
+      "source": "pink-heart.png",
+      "sha256": "42f95c52c43679b376134a7656714c1a08cf733077d7d65a4440dafd17f326e1",
+      "width": 525,
+      "height": 467,
+      "content": [
+        0.01524,
+        0.01713,
+        0.96762,
+        0.96574
+      ],
+      "coverage": 0.689
+    },
+    {
+      "id": "crystal-heart",
+      "name": "Crystal heart",
+      "category": "decorate",
+      "file": "sticker-library/crystal-heart.png",
+      "source": "crystal-heart.png",
+      "sha256": "fb0dbfd8272899be1d1df113689d57b74289ad93774dee0200bf12e11928ab46",
+      "width": 526,
+      "height": 464,
+      "content": [
+        0.01521,
+        0.01724,
+        0.96958,
+        0.96552
+      ],
+      "coverage": 0.685
+    },
+    {
+      "id": "pearl-heart",
+      "name": "Pearl heart",
+      "category": "decorate",
+      "file": "sticker-library/pearl-heart.png",
+      "source": "pearl-heart.png",
+      "sha256": "8e7bea4b2fb868197218bcb26846984edcf67f346ffda068e4b472cf25bc35bb",
+      "width": 523,
+      "height": 472,
+      "content": [
+        0.0153,
+        0.01695,
+        0.96941,
+        0.9661
+      ],
+      "coverage": 0.46
+    },
+    {
+      "id": "graphic-flower",
+      "name": "Graphic flower",
+      "category": "decorate",
+      "file": "sticker-library/graphic-flower.png",
+      "source": "graphic-flower.png",
+      "sha256": "1ce1b8992a0a3de2ce15052e8baeb86c2529f41b0126b1ca6393f4a43a9b0830",
+      "width": 447,
+      "height": 448,
+      "content": [
+        0.0179,
+        0.01786,
+        0.96421,
+        0.96429
+      ],
+      "coverage": 0.685
+    },
+    {
+      "id": "disco-ball",
+      "name": "Disco ball",
+      "category": "decorate",
+      "file": "sticker-library/disco-ball.png",
+      "source": "disco-ball.png",
+      "sha256": "c2dac8fbe01d033d01005dcce74eef4f44dbdef5cf799011c9e1d17fc38aa790",
+      "width": 466,
+      "height": 481,
+      "content": [
+        0.01717,
+        0.01663,
+        0.96567,
+        0.96674
+      ],
+      "coverage": 0.768
+    },
+    {
+      "id": "fresh-set",
+      "name": "Fresh Set",
+      "category": "decorate",
+      "file": "sticker-library/fresh-set.png",
+      "source": "fresh-set.png",
+      "sha256": "954d35d5752ee384bc25afb95e11e415b3e2d8eeb40b0434c6c28bddc529ec96",
+      "width": 531,
+      "height": 420,
+      "content": [
+        0.01507,
+        0.01905,
+        0.96987,
+        0.9619
+      ],
+      "coverage": 0.735
+    },
+    {
+      "id": "ten-out-of-ten",
+      "name": "10/10",
+      "category": "decorate",
+      "file": "sticker-library/ten-out-of-ten.png",
+      "source": "ten-out-of-ten.png",
+      "sha256": "d7c75c65c83671fd756eb435fbb526ff0312f4f2bac87c8e35c408744f72ac29",
+      "width": 532,
+      "height": 350,
+      "content": [
+        0.01504,
+        0.02286,
+        0.96992,
+        0.95429
+      ],
+      "coverage": 0.817
+    },
+    {
+      "id": "red-hearts",
+      "name": "Red hearts",
+      "category": "decorate",
+      "file": "sticker-library/red-hearts.png",
+      "source": "red-hearts.png",
+      "sha256": "3b2364e5d504a29ba47829718975704e15dde8eecc35990a3dc3f938e0a7f346",
+      "width": 365,
+      "height": 379,
+      "content": [
+        0.01644,
+        0.01319,
+        0.96986,
+        0.97361
+      ],
+      "coverage": 0.31
+    },
+    {
+      "id": "satin-bow",
+      "name": "Satin bow",
+      "category": "decorate",
+      "file": "sticker-library/satin-bow.png",
+      "source": "satin-bow.png",
+      "sha256": "d79658c79527b548a2ddf7caddc0924e69a0382b500f20d73b00e7639de6733f",
+      "width": 485,
+      "height": 394,
+      "content": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "coverage": 0.498
+    },
+    {
+      "id": "four-leaf-clover",
+      "name": "Four-leaf clover",
+      "category": "decorate",
+      "file": "sticker-library/four-leaf-clover.png",
+      "source": "four-leaf-clover.png",
+      "sha256": "f3e51869a7cd9b0c8fdcaf8559ab3ac1ce718fc438143004748a7c00c016cd89",
+      "width": 282,
+      "height": 312,
+      "content": [
+        0.01418,
+        0.00962,
+        0.97518,
+        0.97756
+      ],
+      "coverage": 0.601
+    },
+    {
+      "id": "silver-star-balloon",
+      "name": "Silver star balloon",
+      "category": "decorate",
+      "file": "sticker-library/silver-star-balloon.png",
+      "source": "silver-star-balloon.png",
+      "sha256": "e88b472b99580f6aefa44200310438537635b11cc237fdb06211fed0a480ab68",
+      "width": 394,
+      "height": 376,
+      "content": [
+        0.02538,
+        0.0266,
+        0.94924,
+        0.94681
+      ],
+      "coverage": 0.54
+    },
+    {
+      "id": "chrome-star",
+      "name": "Chrome star",
+      "category": "decorate",
+      "file": "sticker-library/chrome-star.png",
+      "source": "chrome-star.png",
+      "sha256": "b6b3514af11cd6d307d180c6501c39e923edb920e56f99416818c5bf88d15b6d",
+      "width": 387,
+      "height": 441,
+      "content": [
+        0.02067,
+        0.01814,
+        0.95866,
+        0.96372
+      ],
+      "coverage": 0.329
+    },
+    {
+      "id": "pink-satin-bow",
+      "name": "Pink satin bow",
+      "category": "decorate",
+      "file": "sticker-library/pink-satin-bow.png",
+      "source": "Glossy Pink Satin Bow Sticker.png",
+      "sha256": "73c99b2a03ef91e3d05fcd68e5f722786d98e0f74753355f74bc915a130ba71a",
+      "width": 1536,
+      "height": 1024,
+      "content": [
+        0.15039,
+        0.11133,
+        0.68945,
+        0.76465
+      ],
+      "coverage": 0.598
+    },
+    {
+      "id": "wedding-rings",
+      "name": "Wedding rings",
+      "category": "occasions",
+      "file": "sticker-library/wedding-rings.png",
+      "source": "wedding-rings.png",
+      "sha256": "d25a8dae73598d75f5600b992a4e58baac9c8dfbeb11588a7990cb7aec7b8902",
+      "width": 387,
+      "height": 227,
+      "content": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "coverage": 0.537
+    },
+    {
+      "id": "engagement-ring",
+      "name": "Engagement ring",
+      "category": "occasions",
+      "file": "sticker-library/engagement-ring.png",
+      "source": "engagement-ring.png",
+      "sha256": "f70341d5d8f366ff99e01e377b6d739a2cc4ee2b0d73568e20705dcc5bb5d936",
+      "width": 281,
+      "height": 362,
+      "content": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "coverage": 0.38
+    },
+    {
+      "id": "champagne-glasses",
+      "name": "Champagne glasses",
+      "category": "occasions",
+      "file": "sticker-library/champagne-glasses.png",
+      "source": "champagne.png",
+      "sha256": "a9dbe17aa308c98606859a0b38381a3cfdcaf7cccde21135e7a47ae2d327c5ee",
+      "width": 465,
+      "height": 389,
+      "content": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "coverage": 0.379
+    },
+    {
+      "id": "bridal-veil",
+      "name": "Bridal veil",
+      "category": "occasions",
+      "file": "sticker-library/bridal-veil.png",
+      "source": "bridal-veil.png",
+      "sha256": "b36704b033e5379923f4b1feb600ed8822a410928074bb60077f02eafd72a8e4",
+      "width": 437,
+      "height": 439,
+      "content": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "coverage": 0.662
+    },
+    {
+      "id": "wedding-cake",
+      "name": "Wedding cake",
+      "category": "occasions",
+      "file": "sticker-library/wedding-cake.png",
+      "source": "cherry-wedding-cake.png",
+      "sha256": "286b666746b1ade0e26032c3c4b34b1340424d6dfb0f855dca83b8850ecd06c0",
+      "width": 590,
+      "height": 583,
+      "content": [
+        0.00847,
+        0.01029,
+        0.98136,
+        0.98113
+      ],
+      "coverage": 0.574
+    },
+    {
+      "id": "flight-polaroid",
+      "name": "Flight Polaroid",
+      "category": "occasions",
+      "file": "sticker-library/flight-polaroid.png",
+      "source": "flight-polaroid.png",
+      "sha256": "3632870de6634ea5a39e21e03d65a5d9c81d8ceb9d4e41db42b11faa45038906",
+      "width": 429,
+      "height": 443,
+      "content": [
+        0.01166,
+        0.01129,
+        0.97669,
+        0.97743
+      ],
+      "coverage": 0.813
+    },
+    {
+      "id": "aeroplane",
+      "name": "Aeroplane",
+      "category": "occasions",
+      "file": "sticker-library/aeroplane.png",
+      "source": "aeroplane.png",
+      "sha256": "3bcd6e93248a9ba3963a306bb053fb0d3ffca79f74d175d2df110d12522cfaa3",
+      "width": 596,
+      "height": 358,
+      "content": [
+        0.00839,
+        0.01397,
+        0.98322,
+        0.97207
+      ],
+      "coverage": 0.326
+    },
+    {
+      "id": "luggage-tag",
+      "name": "Luggage tag",
+      "category": "occasions",
+      "file": "sticker-library/luggage-tag.png",
+      "source": "luggage-tag.png",
+      "sha256": "0ea84dd7cf64393f6dc9485205bf145d3fddb061cb049dc918024acde0457d72",
+      "width": 349,
+      "height": 336,
+      "content": [
+        0.0086,
+        0.00893,
+        0.98281,
+        0.98214
+      ],
+      "coverage": 0.6
+    },
+    {
+      "id": "silver-suitcase",
+      "name": "Silver suitcase",
+      "category": "occasions",
+      "file": "sticker-library/silver-suitcase.png",
+      "source": "silver-suitcase.png",
+      "sha256": "14c7526a41a573a9269efbfeb8b70c2012c74904c0e2ef960396b6e1df895d18",
+      "width": 260,
+      "height": 478,
+      "content": [
+        0.01154,
+        0.00628,
+        0.97692,
+        0.98745
+      ],
+      "coverage": 0.741
+    },
+    {
+      "id": "palm-tree",
+      "name": "Palm tree",
+      "category": "occasions",
+      "file": "sticker-library/palm-tree.png",
+      "source": "palm-tree.png",
+      "sha256": "43a3d4bb44df08487019c5edfa776a0e76cfd3a5231c360e32c12a6f4e655b22",
+      "width": 405,
+      "height": 482,
+      "content": [
+        0.00741,
+        0.00622,
+        0.98519,
+        0.98755
+      ],
+      "coverage": 0.339
+    },
+    {
+      "id": "beach-umbrella",
+      "name": "Beach umbrella",
+      "category": "occasions",
+      "file": "sticker-library/beach-umbrella.png",
+      "source": "beach-umbrella.png",
+      "sha256": "57df0182d1828ca92850c34cf4b11b1a876cc7646e6aa4d965fdfc074ca7f58f",
+      "width": 404,
+      "height": 378,
+      "content": [
+        0.00743,
+        0.00794,
+        0.98515,
+        0.98413
+      ],
+      "coverage": 0.324
+    },
+    {
+      "id": "coastal-stamp",
+      "name": "Coastal postage stamp",
+      "category": "occasions",
+      "file": "sticker-library/coastal-stamp.png",
+      "source": "coastal-stamp.png",
+      "sha256": "88982a0382397f5b66501cda8a46527f499e0fad2ca74d08ed47821b897e9e2b",
+      "width": 341,
+      "height": 368,
+      "content": [
+        0.0088,
+        0.00815,
+        0.9824,
+        0.9837
+      ],
+      "coverage": 0.919
+    },
+    {
+      "id": "sunset-polaroid",
+      "name": "Sunset Polaroid",
+      "category": "occasions",
+      "file": "sticker-library/sunset-polaroid.png",
+      "source": "sunset-polaroid.png",
+      "sha256": "13c39f6e6d48d599947e385907e8e5653b86db36a70869727250d8e5e90defbc",
+      "width": 297,
+      "height": 370,
+      "content": [
+        0.0101,
+        0.01081,
+        0.9798,
+        0.98108
+      ],
+      "coverage": 0.872
+    },
+    {
+      "id": "new-home-keys",
+      "name": "New home keys",
+      "category": "occasions",
+      "file": "sticker-library/new-home-keys.png",
+      "source": "new-home-keys.png",
+      "sha256": "b3dc78ee946222cc0b6e1b8fa20644a19b634654fbc5a9c1b96bb3732f1d9af7",
+      "width": 342,
+      "height": 329,
+      "content": [
+        0.00877,
+        0.00912,
+        0.98246,
+        0.98176
+      ],
+      "coverage": 0.364
+    },
+    {
+      "id": "graduation-cap",
+      "name": "Graduation cap",
+      "category": "occasions",
+      "file": "sticker-library/graduation-cap.png",
+      "source": "graduation-cap.png",
+      "sha256": "990facedd3a5b0260410bbae70c6044cfa071f5c11ecdabbb162bca2826167a3",
+      "width": 491,
+      "height": 370,
+      "content": [
+        0.02037,
+        0.02703,
+        0.95723,
+        0.94595
+      ],
+      "coverage": 0.529
+    },
+    {
+      "id": "diploma",
+      "name": "Diploma",
+      "category": "occasions",
+      "file": "sticker-library/diploma.png",
+      "source": "diploma.png",
+      "sha256": "07dfcbd937a8d6980f8ed92386506806dde30603b970b683e1f071f3cfebb660",
+      "width": 435,
+      "height": 340,
+      "content": [
+        0.02299,
+        0.02941,
+        0.95402,
+        0.94118
+      ],
+      "coverage": 0.522
+    },
+    {
+      "id": "birthday-cake",
+      "name": "Birthday cake",
+      "category": "occasions",
+      "file": "sticker-library/birthday-cake.png",
+      "source": "birthday-cake.png",
+      "sha256": "b03dc6823870fd68abde3d566a5023122531f3ae2fcc85d6090f8f10b17c44a3",
+      "width": 424,
+      "height": 404,
+      "content": [
+        0.02358,
+        0.02475,
+        0.95283,
+        0.9505
+      ],
+      "coverage": 0.635
+    },
+    {
+      "id": "baby-bottle",
+      "name": "Baby bottle",
+      "category": "occasions",
+      "file": "sticker-library/baby-bottle.png",
+      "source": "baby-bottle.png",
+      "sha256": "163313683d302d7d709264891e93677d8ab8019e8fb0da51dffcdc2f1915dbd8",
+      "width": 222,
+      "height": 427,
+      "content": [
+        0.04505,
+        0.02342,
+        0.90991,
+        0.95316
+      ],
+      "coverage": 0.641
+    }
+  ]
+}
