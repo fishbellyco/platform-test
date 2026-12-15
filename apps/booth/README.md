@@ -87,7 +87,7 @@ Townhouse (`src/brands/townhouse/`):
 - **49 PNG stickers** (`public/brands/townhouse/stickers/`, listed in `sticker-manifest.json` and `stickers.ts`):
   - grouped as Chic, Playful and Life moments;
   - drawn as supplied: original proportions, colours and borders, with no added borders or shadows;
-  - one clean-up: many stickers cut from the kit's sheets carried a strip of sheet paper and drop shadow under their white border, which showed as a white smear on dark frames. `scripts/clean_sticker_shadows.py` removes it by making those pixels transparent only; the artwork and the sticker's own border are unchanged. The kit's untouched originals are in the asset kit.
+  - one clean-up: many stickers cut from the kit's sheets carried a strip of sheet paper and drop shadow under their white border, which showed as a white smear on dark frames. `scripts/clean_sticker_shadows.py` removes it, plus the stray pieces of neighbouring stickers caught in the Bridal Bouquet, Baby Bottle and Croissant cut-outs, by making those pixels transparent only (run it on the kit's originals: `python3 -I scripts/clean_sticker_shadows.py KIT/public/brands/townhouse public/brands/townhouse`); the artwork and the sticker's own border are unchanged. The kit's untouched originals are in the asset kit.
 - **Photos are captured in portrait** (4:5).
 
 **Missing approved assets** (also listed in Admin › Partner brand):
@@ -99,7 +99,6 @@ Townhouse (`src/brands/townhouse/`):
 - Licensed Townhouse fonts are missing; the kit's Georgia / Arial are used.
 - The palette, frames, stickers and copy are all provisional until Townhouse approves them.
 - The "Townhouse Wordmark" sticker is illustrative artwork from the kit and must be replaced before launch.
-- The Bridal Bouquet, Baby Bottle and Croissant sticker PNGs contain stray fragments from their source sheets. They are used as supplied.
 
 ## How it works
 

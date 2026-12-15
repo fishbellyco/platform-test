@@ -229,7 +229,6 @@ export const townhouse: BrandTheme = {
     "Licensed Townhouse fonts: using Georgia / Arial fallbacks from the asset kit",
     "Approved colour palette: the kit's colours are marked provisional",
     "Townhouse Wordmark sticker: illustrative artwork from the kit, to be replaced with approved logo artwork before launch",
-    "Sticker clean-up: Bridal Bouquet, Baby Bottle and Croissant PNGs contain stray fragments from the source sheets (used as supplied)",
     "Partner approval of frames, stickers and copy",
   ],
 };
