@@ -7,6 +7,7 @@
     "dev": "pnpm --filter @fishbelly/web dev",
     "build": "pnpm --filter @fishbelly/web build",
     "demo": "tsx scripts/demo.ts",
+    "keyring:preview": "tsx scripts/keyring-preview.ts",
     "test": "tsx --test packages/core/test/*.test.ts packages/pipeline/test/*.test.ts apps/web/test/*.test.ts",
     "typecheck": "tsc -p packages/core && tsc -p packages/pipeline && pnpm --filter @fishbelly/web exec tsc --noEmit"
   },

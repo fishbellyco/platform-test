@@ -12,11 +12,11 @@ export interface KeyringChoice {
   charm: string;
 }
 
-/** Centre of the loop's hole on the can. The mass centre is measured from the approved prototype. */
+/** Centre of the loop's hole on the can. The mass centre is measured from the printed solid. */
 const CAN_RING = new THREE.Vector3(0, 7.82, 51.87);
 const CAN_HANGER: Hanger = {
   id: "can",
-  toCentre: [0, -0.22 - CAN_RING.y, 25.38 - CAN_RING.z],
+  toCentre: [0, -0.33 - CAN_RING.y, 25.04 - CAN_RING.z],
   radius: 14,
   mass: 12,
   lid: { radius: 13, axisY: -CAN_RING.y, top: 49.4 - CAN_RING.z },

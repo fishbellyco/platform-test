@@ -28,13 +28,14 @@ Read `docs/ARCHITECTURE.md` first. `README.md` says what is tested and what has 
 9. `packages/core` stays dependency-free and browser-safe (no Node imports).
 
 10. **This repository is public.** Client files stay in `private/` (git-ignored). Never commit the
-    MOTH 3MFs or anything derived from their lever: it is adapted from a third party's model.
+    MOTH 3MFs or anything derived from the lever in them: it is adapted from a third party's model.
+    Our own lever is `LEVER` in `keyring/canBody.ts`; don't copy shapes from theirs into it.
 11. **`labelLayout()` in core is the only source of label artwork.** The 3D preview paints it and
     the print file cuts it, so they cannot drift apart.
 
 ## Next up
 
-1. MOTH keyring: print the fit test, then set `lever_print_trial` in `template.ts`. Settle the lever licence.
+1. MOTH keyring: print a can, try the new lever on real cans, then set `lever_print_trial` in `template.ts`.
 2. Map the Weavy flow's nodes onto pipeline steps; note the models and settings it uses.
 3. Turn on the Claude interpreter; pick and add the image model behind `PreviewGenerator`.
 4. Meshy adapter from Meshy's current API docs + Inngest for the production workflow.

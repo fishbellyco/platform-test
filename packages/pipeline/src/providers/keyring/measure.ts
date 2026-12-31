@@ -60,19 +60,21 @@ function isClosed({ vertices, triangles: t }: Part): boolean {
 /** Measures the finished print file itself, not what the assembler believes it wrote. */
 export function measureCan(file: Uint8Array): Measurements {
   const parts = read3mf(file);
-  let zLo = Infinity, zHi = -Infinity, yHi = -Infinity;
+  let zLo = Infinity, zHi = -Infinity, yLo = Infinity, yHi = -Infinity;
   for (const { vertices: v } of parts) {
     for (let i = 0; i < v.length; i += 3) {
       const z = v[i + 2]!;
       zLo = Math.min(zLo, z);
       zHi = Math.max(zHi, z);
+      yLo = Math.min(yLo, v[i + 1]!);
       yHi = Math.max(yHi, v[i + 1]!);
     }
   }
   const [xLo, xHi] = sliceX(parts, 25.0131);
-  // Straight up through the lever: under the blade, top of the blade, roof of the slot, lid.
-  const lever = crossings(parts, 0.0137, 5.0171);
-  const leverOk = lever.length === 4;
+  // Straight up through the tongue, by the bend and near the tip: underside, top, roof of the mouth, ...
+  const bend = crossings(parts, 0.0137, 8.6);
+  const tip = crossings(parts, 0.0137, 13.2);
+  const gap = (hits: number[], i: number) => (hits.length >= 4 ? hits[i + 1]! - hits[i]! : null);
   const size = (hi: number, lo: number) => (Number.isFinite(hi - lo) ? hi - lo : null);
   return {
     heightMm: size(zHi, zLo),
@@ -82,9 +84,10 @@ export function measureCan(file: Uint8Array): Measurements {
     watertight: parts.length === 4 && parts.every(isClosed),
     extra: {
       can_diameter: size(xHi, xLo),
-      lever_reach: Number.isFinite(yHi) ? yHi : null,
-      lever_thickness: leverOk ? lever[1]! - lever[0]! : null,
-      lever_slot_height: leverOk ? lever[2]! - lever[1]! : null,
+      front_to_back: size(yHi, yLo),
+      lever_root_thickness: gap(bend, 0),
+      lever_tip_thickness: gap(tip, 0),
+      lever_mouth_height: gap(tip, 1),
     },
   };
 }

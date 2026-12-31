@@ -31,17 +31,19 @@ The customer picks one of 5 cans, adds up to 10 characters up the side and one o
 keyring builds up in 3D as they choose, hanging on a ball chain under real gravity. Approving it
 produces a four-colour 3MF of the can, a packing list and a set of measured checks in `/admin`.
 
-**Before it can make print files**, copy the approved prototype
-(`MOTH_Margarita_Recessed_Lever_1.3mf`) to `private/moth-can-master.3mf`, or point
-`KEYRING_MASTER_3MF` at it. It is not in this repository on purpose: the repository is public and
-the lever is adapted from azgarci's "Décapsuleur pour canettes", shared under the Standard
-Digital File License. **Get permission for commercial use, or redraw the lever, before selling.**
-Without the file everything works except the print file, which fails with a message in `/admin`.
+The can is drawn from scratch in `packages/pipeline/src/providers/keyring/canBody.ts`: body, sealed
+lid with ring pull, hanging loop and Fishbelly's own tab lever. It needs no master file. The browser
+shows the same solid; run `pnpm keyring:preview` after changing it (a test fails if you forget).
+
+**The lever is a new design and has never been printed.** Its lean, reach and thickness come from
+published sizes for standard 202 can lids plus estimates for the tab, so try it on real cans first.
+Print upright with supports from the bed only: the underside of the lever tip needs them.
 
 | To change | Edit |
 | --- | --- |
 | Flavours, wording, stripe colours, charm list | `packages/core/src/keyring/catalogue.ts` |
 | Label layout, where the text goes | `packages/core/src/keyring/label.ts` |
+| Can, lid and lever shape | `canBody.ts` (above), then the matching sizes in `template.ts` |
 | Dimensions, text length, sign-off | `mothKeyring001` in `packages/core/src/template.ts` |
 | Charm shapes | `tools/charms/build.py`, then `node tools/charms/thumbnails.cjs` |
 | Chain behaviour | `apps/web/lib/keyring/chainSim.ts` |
@@ -56,7 +58,7 @@ once a printed keyring has opened real cans. The label font is Liberation Sans (
 | `packages/core` | Product templates, `DesignSpec`, constraint and validation rules. No dependencies. |
 | `packages/pipeline` | Pipeline steps, job recording, stores, provider adapters and mocks. |
 | `apps/web` | Next.js: studio, embed, admin, API routes, `public/embed.js`. |
-| `tools/charms` | Python scripts that model the charms and the preview can. |
+| `tools/charms` | Python scripts that model the charms. |
 | `services/geometry` | Python service that measures meshes (trimesh). |
 | `db/schema.sql` | Postgres schema for the move to Supabase. |
 

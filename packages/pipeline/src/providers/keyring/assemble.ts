@@ -1,46 +1,9 @@
-import Module, { type Manifold as Solid, type ManifoldToplevel } from "manifold-3d";
+import type { Manifold as Solid, ManifoldToplevel } from "manifold-3d";
 import { CAN, CIRCUMFERENCE, FLAVOUR_BY_ID, KEYRING_COLOURS, labelLayout, type DesignSpec, type LabelShape } from "@fishbelly/core";
-import { read3mf, write3mf, type ColouredPart, type Part } from "./threeMf";
+import { buildCan, geometryKernel, splitCan } from "./canBody";
+import { write3mf, type ColouredPart } from "./threeMf";
 
-// Builds the printable can: the approved prototype's own body, lid, loop and lever, with this
-// customer's label set into it. The lever and lid solids are carried over untouched.
-
-let kernel: Promise<ManifoldToplevel> | null = null;
-export function geometryKernel(): Promise<ManifoldToplevel> {
-  kernel ??= Module().then((m) => {
-    m.setup();
-    return m;
-  });
-  return kernel;
-}
-
-interface Master {
-  /** Lever, base, lid and loop. */
-  metal: Solid;
-  /** The label band as one plain solid, artwork removed. */
-  band: Solid;
-}
-
-const toSolid = (k: ManifoldToplevel, part: Part): Solid => {
-  const mesh = new k.Mesh64({
-    numProp: 3,
-    vertProperties: Float64Array.from(part.vertices),
-    triVerts: Uint32Array.from(part.triangles),
-  });
-  mesh.merge();
-  return new k.Manifold(mesh);
-};
-
-function splitMaster(k: ManifoldToplevel, parts: Part[]): Master {
-  if (!parts.length) throw new Error("The keyring master file has no parts in it.");
-  const whole = k.Manifold.union(parts.map((p) => toSolid(k, p)));
-  const [aboveBottom, bottom] = whole.splitByPlane([0, 0, 1], CAN.labelBottom);
-  const [top, band] = aboveBottom.splitByPlane([0, 0, 1], CAN.labelTop);
-  if (bottom.isEmpty() || top.isEmpty() || band.isEmpty()) {
-    throw new Error("The keyring master file isn't a full can. Use the complete model, not the fit test.");
-  }
-  return { metal: k.Manifold.union([bottom, top]), band };
-}
+// Builds the printable can: the body from canBody.ts with this customer's label set into it.
 
 /** Wraps flat label artwork round the can as solid inlays that poke just through the surface. */
 function wrap(k: ManifoldToplevel, shapes: LabelShape[], band: Solid): Solid {
@@ -74,7 +37,7 @@ function wrap(k: ManifoldToplevel, shapes: LabelShape[], band: Solid): Solid {
       );
     }
     const inlay = k.Manifold.union(pieces).intersect(band);
-    // The lever pocket cuts into the trim, but artwork and lettering must arrive whole.
+    // The lever's mouth cuts into the trim, but artwork and lettering must arrive whole.
     if (shape.part !== "trim") {
       const { radius: r, inlayDepth: d } = CAN;
       const expected = flat.area() * d * (1 - d / (2 * r));
@@ -87,20 +50,20 @@ function wrap(k: ManifoldToplevel, shapes: LabelShape[], band: Solid): Solid {
   return k.Manifold.union(inlays);
 }
 
-export async function assembleCan(masterFile: Uint8Array, spec: DesignSpec): Promise<Uint8Array> {
+export async function assembleCan(spec: DesignSpec): Promise<Uint8Array> {
   const flavour = FLAVOUR_BY_ID.get(spec.options?.flavour ?? "");
   if (!flavour) throw new Error("The design has no flavour.");
   const text = spec.options?.text ?? "";
   const k = await geometryKernel();
-  const master = splitMaster(k, read3mf(masterFile));
+  const { metal, band } = splitCan(buildCan(k));
   const shapes = labelLayout(flavour, text);
   const inlay = (colour: LabelShape["colour"]) =>
-    wrap(k, shapes.filter((s) => s.colour === colour), master.band);
+    wrap(k, shapes.filter((s) => s.colour === colour), band);
 
   const accent = inlay("accent");
   const white = inlay("white").subtract(accent);
   const silver = inlay("silver");
-  const black = master.band.subtract(k.Manifold.union([accent, white, silver]));
+  const black = band.subtract(k.Manifold.union([accent, white, silver]));
 
   const part = (solid: Solid, name: string, colourName: string, colour: string): ColouredPart => {
     if (solid.isEmpty()) throw new Error(`${name} came out empty.`);
@@ -110,12 +73,12 @@ export async function assembleCan(masterFile: Uint8Array, spec: DesignSpec): Pro
   const { black: k0, white: w0, silver: s0 } = KEYRING_COLOURS;
   return write3mf(
     `MOTH ${flavour.name} keyring${text ? ` - ${text}` : ""}`,
-    "Can keyring with rear tab lever. Print upright.",
+    "Can keyring with rear tab lever. Print upright, with supports from the bed only, under the lever tip.",
     [
       part(black, "Black body", "Black", k0),
       part(white, "White lettering, starburst, trim and personal text", "White", w0),
       part(accent, "Flavour stripe", flavour.name, flavour.accent),
-      part(k.Manifold.union([master.metal, silver]), "Silver text, lid, loop and tab lever", "Silver", s0),
+      part(k.Manifold.union([metal, silver]), "Silver text, lid, loop and tab lever", "Silver", s0),
     ],
   );
 }

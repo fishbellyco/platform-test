@@ -10,10 +10,7 @@ export function getDeps(): Deps {
     deps = {
       store: new FileStore(path.join(dir, "store.json")),
       assets: new FileAssetStorage(path.join(dir, "assets"), "/api/assets"),
-      providers: buildProviders({
-        KEYRING_MASTER_3MF: path.join(process.cwd(), "../../private/moth-can-master.3mf"),
-        ...process.env,
-      }),
+      providers: buildProviders(process.env),
     };
   }
   return deps;

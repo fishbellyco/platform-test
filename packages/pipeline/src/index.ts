@@ -6,5 +6,6 @@ export * from "./providers/index";
 export { measureAsciiStl } from "./providers/stlMeasurer";
 export { keyringProviders } from "./providers/keyring/index";
 export { read3mf, write3mf } from "./providers/keyring/threeMf";
-export { geometryKernel } from "./providers/keyring/assemble";
+export { buildCan, geometryKernel, LEVER, tongueProfile } from "./providers/keyring/canBody";
+export { canGlb } from "./providers/keyring/previewCan";
 export { buildMockStl } from "./providers/mock/model";

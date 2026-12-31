@@ -53,7 +53,7 @@ template says `making: "assembled"` and lists its `options`. The same pipeline r
 
 1. **Choose** — `submitOptions()` passes the choices through `enforceConstraints()`.
 2. **Preview** — live 3D in the browser; the pipeline stores a flat label proof for the order record.
-3. **Assemble** — label artwork is cut into the approved prototype's own solid, one part per filament.
+3. **Assemble** — label artwork is cut into the can drawn in `canBody.ts`, one part per filament. The browser preview is made from the same solid.
 4. **Measure and gate** — the finished 3MF is read back and measured. Checks only a physical sample
    can answer are listed in `validation.signOffs` and hold orders at `needs_review` until signed off.
 

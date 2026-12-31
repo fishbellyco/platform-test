@@ -64,10 +64,10 @@ test("every flavour's own lettering stays on the front panel", () => {
 });
 
 test("a perfect mesh still waits for the lever to be signed off on a real print", () => {
-  const extra = { can_diameter: 28, lever_reach: 16.495, lever_thickness: 1.71, lever_slot_height: 6.14 };
+  const extra = { can_diameter: 28, front_to_back: 28, lever_root_thickness: 1.733, lever_tip_thickness: 1.041, lever_mouth_height: 10.411 };
   const m = { heightMm: 56.57, maxDiameterMm: null, baseDiameterMm: null, minWallThicknessMm: null, watertight: true, extra };
   assert.equal(evaluateMeasurements(m, template).outcome, "needs_review");
-  assert.equal(evaluateMeasurements({ ...m, extra: { ...extra, lever_thickness: 1.4 } }, template).outcome, "failed");
+  assert.equal(evaluateMeasurements({ ...m, extra: { ...extra, lever_root_thickness: 1.4 } }, template).outcome, "failed");
   const signed = { ...template, validation: { ...template.validation, signOffs: { lever_print_trial: true } } };
   assert.equal(evaluateMeasurements(m, signed).outcome, "production_ready");
 });

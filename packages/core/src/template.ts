@@ -69,10 +69,11 @@ const vase001: ProductTemplate = {
   validation: { toleranceMm: 0.5, requireWatertight: true },
 };
 
-// Dimensions measured from "MOTH Margarita - integral rear tab lifter" (the approved prototype).
+// The can's size follows the MOTH Margarita prototype. The lever is Fishbelly's own: its sizes are
+// where the measurer probes it, and must match LEVER in packages/pipeline/src/providers/keyring/canBody.ts.
 const mothKeyring001: ProductTemplate = {
   id: "moth_keyring_001",
-  version: 1,
+  version: 2,
   name: "MOTH Can Keyring",
   category: "accessory",
   making: "assembled",
@@ -81,9 +82,10 @@ const mothKeyring001: ProductTemplate = {
   dimensions: {
     can_diameter: { kind: "locked", value: 28 },
     height: { kind: "locked", value: 56.57 },
-    lever_reach: { kind: "locked", value: 16.495 },
-    lever_thickness: { kind: "locked", value: 1.71 },
-    lever_slot_height: { kind: "locked", value: 6.14 },
+    front_to_back: { kind: "locked", value: 28 },
+    lever_root_thickness: { kind: "locked", value: 1.733 },
+    lever_tip_thickness: { kind: "locked", value: 1.041 },
+    lever_mouth_height: { kind: "locked", value: 10.411 },
   },
   customisation: {},
   options: {
@@ -94,7 +96,7 @@ const mothKeyring001: ProductTemplate = {
   validation: {
     toleranceMm: 0.05,
     requireWatertight: true,
-    // Set to true once a printed keyring has opened real cans without the lip or loop failing.
+    // Set to true once a printed keyring has opened real cans without the lever or loop failing.
     signOffs: { lever_print_trial: false },
   },
 };

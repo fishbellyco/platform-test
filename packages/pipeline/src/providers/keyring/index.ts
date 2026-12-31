@@ -37,35 +37,33 @@ export function labelProofSvg(spec: DesignSpec): string {
   );
 }
 
-/** Preview, print file and measurements for the can keyring. `master` loads the approved prototype 3MF. */
-export function keyringProviders(master: () => Promise<Uint8Array>): Providers["assembled"] {
-  return {
-    preview: {
-      name: "label-proof",
-      generate: async ({ spec }) => ({ content: labelProofSvg(spec), extension: "svg", costUsd: 0 }),
+/** Preview, print file and measurements for the can keyring. */
+export const keyringProviders: Providers["assembled"] = {
+  preview: {
+    name: "label-proof",
+    generate: async ({ spec }) => ({ content: labelProofSvg(spec), extension: "svg", costUsd: 0 }),
+  },
+  model: {
+    name: "can-assembler",
+    generate: async ({ spec }) => {
+      const charm = CHARM_BY_ID.get(spec.options?.charm ?? "");
+      return {
+        content: await assembleCan(spec),
+        format: "3mf",
+        costUsd: 0,
+        packList: [
+          "Printed can (this file). Print upright with supports from the bed only, then clear them from under the lever",
+          ...(charm ? [`${charm.name} charm (packages/pipeline/assets/charms/${charm.id}.3mf)`] : []),
+          "Ball chain, 2.4 mm balls, about 150 mm, with connector",
+        ],
+      };
     },
-    model: {
-      name: "can-assembler",
-      generate: async ({ spec }) => {
-        const charm = CHARM_BY_ID.get(spec.options?.charm ?? "");
-        return {
-          content: await assembleCan(await master(), spec),
-          format: "3mf",
-          costUsd: 0,
-          packList: [
-            "Printed can (this file)",
-            ...(charm ? [`${charm.name} charm (packages/pipeline/assets/charms/${charm.id}.3mf)`] : []),
-            "Ball chain, 2.4 mm balls, about 150 mm, with connector",
-          ],
-        };
-      },
+  },
+  geometry: {
+    name: "can-measurer",
+    measure: async ({ mesh }) => {
+      if (typeof mesh === "string") throw new Error("The can measurer reads 3MF files.");
+      return measureCan(mesh);
     },
-    geometry: {
-      name: "can-measurer",
-      measure: async ({ mesh }) => {
-        if (typeof mesh === "string") throw new Error("The can measurer reads 3MF files.");
-        return measureCan(mesh);
-      },
-    },
-  };
-}
+  },
+};
