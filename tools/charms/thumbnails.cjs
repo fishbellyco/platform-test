@@ -9,6 +9,7 @@ const dir = path.resolve(__dirname, "../../apps/web/public/keyring/charms");
 const source = `
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 r.setSize(192, 192); r.toneMapping = THREE.NeutralToneMapping;
@@ -17,6 +18,7 @@ window.shoot = async (url) => {
   const s = new THREE.Scene(); s.environment = env; s.environmentIntensity = 0.55;
   const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-2, 3, 4); s.add(sun);
   const g = (await new GLTFLoader().loadAsync(url)).scene; g.rotation.x = -Math.PI / 2; s.add(g);
+  g.traverse((o) => { if (o.isMesh) o.geometry = toCreasedNormals(o.geometry, 0.6); });
   g.traverse((o) => { if (o.material && /mirror|pick/i.test(o.material.name)) Object.assign(o.material, { metalness: 0.9, roughness: 0.16 }); });
   const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
   const cam = new THREE.PerspectiveCamera(20, 1, 1, 1000);

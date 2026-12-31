@@ -394,7 +394,7 @@ function dressCharm(charm: THREE.Group): THREE.Group {
       clearcoat: shiny ? 0 : 0.3,
       clearcoatRoughness: 0.35,
     });
-    out.add(shadowed(new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld), material)));
+    out.add(shadowed(new THREE.Mesh(toCreasedNormals(o.geometry.clone().applyMatrix4(o.matrixWorld), 0.6), material)));
   });
   return posed(out);
 }

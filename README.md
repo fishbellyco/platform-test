@@ -45,8 +45,11 @@ Print upright with supports from the bed only: the underside of the lever tip ne
 | Label layout, where the text goes | `packages/core/src/keyring/label.ts` |
 | Can, lid and lever shape | `canBody.ts` (above), then the matching sizes in `template.ts` |
 | Dimensions, text length, sign-off | `mothKeyring001` in `packages/core/src/template.ts` |
-| Charm shapes | `tools/charms/build.py`, then `node tools/charms/thumbnails.cjs` |
+| Charm shapes and their MOTH lettering | `tools/charms/build.py`, then `node tools/charms/thumbnails.cjs` |
 | Chain behaviour | `apps/web/lib/keyring/chainSim.ts` |
+
+Every charm has MOTH cut 1.5 mm deep into its front and back, with a contrasting colour at the bottom of
+the letters. The build stops if any letter comes out shallower. No charm has been printed yet.
 
 Every order stops at `needs_review` until `lever_print_trial` is set to `true`, which should happen
 once a printed keyring has opened real cans. The label font is Liberation Sans (SIL OFL 1.1).
