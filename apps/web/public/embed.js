@@ -12,7 +12,7 @@
     var frame = document.createElement("iframe");
     frame.src =
       origin + "/embed/" + encodeURIComponent(options.brand) + "?product=" + encodeURIComponent(options.product);
-    frame.title = "Customise with AI";
+    frame.title = "Customise your product";
     frame.style.cssText =
       "width:min(640px,94vw);height:min(860px,92vh);border:0;border-radius:16px;background:#faf8f4";
     overlay.appendChild(frame);

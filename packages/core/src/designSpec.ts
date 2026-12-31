@@ -17,6 +17,8 @@ export interface DesignSpec {
   dimensions: Record<string, number>;
   /** Keyed by the template's customisation attribute names. */
   attributes: Record<string, AttributeSpec>;
+  /** Assembled products only: option name -> chosen id or text. Unset options are absent. */
+  options?: Record<string, string>;
   colour: string;
   summary: string;
 }

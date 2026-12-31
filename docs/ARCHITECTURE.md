@@ -45,6 +45,20 @@
    - embroidery → separate 2D vector + stitch-file path, no Meshy
 10. **Handoff** — production pack (file, specs, order reference).
 
+### Assembled products
+
+Some products need no AI: the customer picks from fixed options and code builds the result. The
+template says `making: "assembled"` and lists its `options`. The same pipeline runs, minus
+"interpret" and Meshy:
+
+1. **Choose** — `submitOptions()` passes the choices through `enforceConstraints()`.
+2. **Preview** — live 3D in the browser; the pipeline stores a flat label proof for the order record.
+3. **Assemble** — label artwork is cut into the approved prototype's own solid, one part per filament.
+4. **Measure and gate** — the finished 3MF is read back and measured. Checks only a physical sample
+   can answer are listed in `validation.signOffs` and hold orders at `needs_review` until signed off.
+
+First one: the MOTH can keyring (`moth_keyring_001`).
+
 ## 4. Where constraints are enforced
 
 - **Before generation:** `enforceConstraints()` in `packages/core`. The LLM proposes, code decides.

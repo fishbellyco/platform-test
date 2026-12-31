@@ -4,4 +4,7 @@ export * from "./assets";
 export * from "./providers/types";
 export * from "./providers/index";
 export { measureAsciiStl } from "./providers/stlMeasurer";
+export { keyringProviders } from "./providers/keyring/index";
+export { read3mf, write3mf } from "./providers/keyring/threeMf";
+export { geometryKernel } from "./providers/keyring/assemble";
 export { buildMockStl } from "./providers/mock/model";

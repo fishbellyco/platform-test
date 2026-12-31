@@ -5,8 +5,10 @@ import {
   evaluateMeasurements,
   getBrand,
   getTemplate,
+  missingOptions,
   type ApprovedDesign,
   type DesignSession,
+  type DesignSpec,
   type DesignVersion,
   type GenerationJob,
   type JobKind,
@@ -121,23 +123,74 @@ export async function createSession(
   return session;
 }
 
-/** Prompt -> interpret -> enforce constraints -> preview. Returns the new design version. */
-export async function submitPrompt(deps: Deps, sessionId: string, rawPrompt: string): Promise<DesignVersion> {
+const stagesFor = (deps: Deps, template: ProductTemplate) =>
+  template.making === "assembled" ? deps.providers.assembled : deps.providers;
+
+/** Loads a session that can still take a new version. */
+async function loadForRevision(deps: Deps, sessionId: string, making: ProductTemplate["making"]) {
   const { session, template } = await loadSession(deps, sessionId);
+  if (template.making !== making) throw new PipelineError("This product can't be customised that way.");
   if (session.status !== "designing") {
     throw new PipelineError("This design has been approved and can no longer be changed.", 409);
   }
-  const prompt = rawPrompt.trim();
-  if (!prompt) throw new PipelineError("Describe what you'd like first.");
-  if (prompt.length > MAX_PROMPT) throw new PipelineError(`Keep it under ${MAX_PROMPT} characters.`);
-
   const versions = await deps.store.list("versions", { sessionId });
   if (versions.length >= MAX_VERSIONS) {
     throw new PipelineError("You've reached the revision limit for this design.", 429);
   }
   const previous = versions.find((v) => v.id === session.currentVersionId) ?? null;
+  return { session, template, versions, previous };
+}
+
+/** Preview an enforced spec and store it as the session's current version. */
+async function addVersion(
+  deps: Deps,
+  { session, template, versions, previous }: Awaited<ReturnType<typeof loadForRevision>>,
+  input: { prompt: string; spec: DesignSpec; notes: string[] },
+): Promise<DesignVersion> {
+  const { preview } = stagesFor(deps, template);
+  const { prompt, spec, notes } = input;
+  const index = versions.length + 1;
+  const previewUrl = await runStep(deps, session.id, "preview", preview.name, { spec }, async () => {
+    const out = await preview.generate({ spec, template, previousPreviewUrl: previous?.previewUrl ?? null });
+    const url = await deps.assets.put(`previews/${session.id}/${index}.${out.extension}`, out.content);
+    return { result: url, summary: { previewUrl: url }, costUsd: out.costUsd };
+  });
+  const version: DesignVersion = {
+    id: newId("ver"),
+    sessionId: session.id,
+    index,
+    prompt,
+    spec,
+    notes,
+    previewUrl,
+    createdAt: now(),
+  };
+  await deps.store.put("versions", version);
+  session.currentVersionId = version.id;
+  await setStatus(deps, session, "designing");
+  return version;
+}
+
+/** Picked options -> enforce constraints -> preview. For assembled products; no AI involved. */
+export async function submitOptions(deps: Deps, sessionId: string, options: unknown): Promise<DesignVersion> {
+  const context = await loadForRevision(deps, sessionId, "assembled");
+  const { spec, adjustments } = enforceConstraints({ options }, context.template);
+  const missing = missingOptions(spec, context.template);
+  if (missing.length) throw new PipelineError(`Choose a ${missing.map((key) => key.replace(/_/g, " ")).join(" and a ")} first.`);
+  const prompt = Object.entries(spec.options ?? {}).map(([key, value]) => `${key}: ${value}`).join(", ");
+  return addVersion(deps, context, { prompt, spec, notes: adjustments });
+}
+
+/** Prompt -> interpret -> enforce constraints -> preview. Returns the new design version. */
+export async function submitPrompt(deps: Deps, sessionId: string, rawPrompt: string): Promise<DesignVersion> {
+  const context = await loadForRevision(deps, sessionId, "generated");
+  const { template, previous } = context;
+  const prompt = rawPrompt.trim();
+  if (!prompt) throw new PipelineError("Describe what you'd like first.");
+  if (prompt.length > MAX_PROMPT) throw new PipelineError(`Keep it under ${MAX_PROMPT} characters.`);
+
   const current = previous?.spec ?? defaultSpec(template);
-  const { interpreter, preview } = deps.providers;
+  const { interpreter } = deps.providers;
 
   const interpreted = await runStep(deps, sessionId, "interpret", interpreter.name, { prompt, current }, async () => {
     const out = await interpreter.interpret({ prompt, current, template });
@@ -146,28 +199,7 @@ export async function submitPrompt(deps: Deps, sessionId: string, rawPrompt: str
 
   // The model proposes; code decides.
   const { spec, adjustments } = enforceConstraints(interpreted.proposed, template);
-
-  const index = versions.length + 1;
-  const previewUrl = await runStep(deps, sessionId, "preview", preview.name, { spec }, async () => {
-    const out = await preview.generate({ spec, template, previousPreviewUrl: previous?.previewUrl ?? null });
-    const url = await deps.assets.put(`previews/${sessionId}/${index}.${out.extension}`, out.content);
-    return { result: url, summary: { previewUrl: url }, costUsd: out.costUsd };
-  });
-
-  const version: DesignVersion = {
-    id: newId("ver"),
-    sessionId,
-    index,
-    prompt,
-    spec,
-    notes: [...interpreted.notes, ...adjustments],
-    previewUrl,
-    createdAt: now(),
-  };
-  await deps.store.put("versions", version);
-  session.currentVersionId = version.id;
-  await setStatus(deps, session, "designing");
-  return version;
+  return addVersion(deps, context, { prompt, spec, notes: [...interpreted.notes, ...adjustments] });
 }
 
 /** Locks one version as the immutable approved design. */
@@ -207,15 +239,14 @@ export async function runProduction(deps: Deps, approvedId: string): Promise<Man
   if (session.status !== "approved" && session.status !== "failed") {
     throw new PipelineError("Production has already started for this design.", 409);
   }
-  const { model, geometry } = deps.providers;
+  const { model, geometry } = stagesFor(deps, template);
   const sessionId = session.id;
   await setStatus(deps, session, "in_production");
 
   try {
-    const meshKey = `models/${approved.id}.stl`;
     const generated = await runStep(deps, sessionId, "model_3d", model.name, { approvedId, spec: approved.spec }, async () => {
       const out = await model.generate({ spec: approved.spec, template, previewUrl: approved.previewUrl });
-      const meshUrl = await deps.assets.put(meshKey, out.content);
+      const meshUrl = await deps.assets.put(`models/${approved.id}.${out.format}`, out.content);
       return { result: { ...out, meshUrl }, summary: { meshUrl, bytes: out.content.length }, costUsd: out.costUsd };
     });
 
@@ -234,6 +265,7 @@ export async function runProduction(deps: Deps, approvedId: string): Promise<Man
       measurements: report.measurements,
       checks: report.checks,
       outcome: report.outcome,
+      packList: generated.packList,
       createdAt: now(),
     };
     await deps.store.put("assets", asset);

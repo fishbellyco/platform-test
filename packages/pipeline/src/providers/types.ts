@@ -29,13 +29,19 @@ export interface ModelGenerator {
     spec: DesignSpec;
     template: ProductTemplate;
     previewUrl: string;
-  }): Promise<{ content: string; format: "stl"; costUsd: number }>;
+  }): Promise<{
+    content: string | Uint8Array;
+    format: "stl" | "3mf";
+    costUsd: number;
+    /** What goes in the bag, for products made of several parts. */
+    packList?: string[];
+  }>;
 }
 
 export interface GeometryMeasurer {
   name: string;
   /** Returns numbers only. Pass/fail is decided by evaluateMeasurements() in core. */
-  measure(input: { mesh: string; format: "stl" }): Promise<Measurements>;
+  measure(input: { mesh: string | Uint8Array; format: "stl" | "3mf" }): Promise<Measurements>;
 }
 
 export interface Providers {
@@ -43,4 +49,6 @@ export interface Providers {
   preview: PreviewGenerator;
   model: ModelGenerator;
   geometry: GeometryMeasurer;
+  /** Used instead of the three above for products whose template says `making: "assembled"`. */
+  assembled: { preview: PreviewGenerator; model: ModelGenerator; geometry: GeometryMeasurer };
 }

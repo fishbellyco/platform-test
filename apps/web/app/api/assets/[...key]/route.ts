@@ -5,7 +5,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ key: string[] 
   const { key } = await ctx.params;
   try {
     const asset = await getDeps().assets.get(key.join("/"));
-    return new Response(asset.content, {
+    return new Response(asset.content as BodyInit, {
       headers: {
         "content-type": asset.contentType,
         "x-content-type-options": "nosniff",

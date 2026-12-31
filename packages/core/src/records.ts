@@ -70,7 +70,9 @@ export interface ManufacturingAsset {
   sessionId: string;
   approvedDesignId: string;
   meshUrl: string;
-  format: "stl";
+  format: "stl" | "3mf";
+  /** Everything the packer puts in the bag, for products made of several parts. */
+  packList?: string[];
   measurements: Measurements;
   checks: CheckResult[];
   outcome: ValidationOutcome;

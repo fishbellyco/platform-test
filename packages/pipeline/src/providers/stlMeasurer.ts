@@ -67,6 +67,7 @@ export function measureAsciiStl(stl: string): Measurements {
 export const stlMeasurer: GeometryMeasurer = {
   name: "local-stl",
   async measure({ mesh }) {
+    if (typeof mesh !== "string") throw new Error("This measurer only reads ASCII STL.");
     return measureAsciiStl(mesh);
   },
 };
@@ -76,6 +77,7 @@ export function httpMeasurer(baseUrl: string): GeometryMeasurer {
   return {
     name: "geometry-service",
     async measure(input) {
+      if (typeof input.mesh !== "string") throw new Error("The geometry service only takes ASCII STL so far.");
       const res = await fetch(`${baseUrl.replace(/\/$/, "")}/measure`, {
         method: "POST",
         headers: { "content-type": "application/json" },

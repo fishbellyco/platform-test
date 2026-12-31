@@ -1,5 +1,5 @@
 import { DEFAULT_COLOUR, defaultSpec, type AttributeSpec, type DesignSpec } from "./designSpec";
-import { label, type ProductTemplate } from "./template";
+import { label, type OptionRule, type ProductTemplate } from "./template";
 
 export interface EnforcementResult {
   spec: DesignSpec;
@@ -56,6 +56,16 @@ export function enforceConstraints(proposed: unknown, template: ProductTemplate)
     if (attr) spec.attributes[key] = attr;
   }
 
+  if (template.options) {
+    const chosen = isRecord(input.options) ? input.options : {};
+    spec.options = {};
+    for (const [key, rule] of Object.entries(template.options)) {
+      const { value, note } = applyOption(key, rule, chosen[key]);
+      if (value) spec.options[key] = value;
+      if (note) adjustments.push(note);
+    }
+  }
+
   spec.colour =
     typeof input.colour === "string" && /^#[0-9a-f]{6}$/i.test(input.colour)
       ? input.colour.toLowerCase()
@@ -64,6 +74,28 @@ export function enforceConstraints(proposed: unknown, template: ProductTemplate)
     spec.summary = input.summary.trim().slice(0, 300);
   }
   return { spec, adjustments };
+}
+
+/** Required options that are still missing. A design can't be made until this is empty. */
+export function missingOptions(spec: DesignSpec, template: ProductTemplate): string[] {
+  return Object.entries(template.options ?? {})
+    .filter(([key, rule]) => rule.kind === "choice" && rule.required && !spec.options?.[key])
+    .map(([key]) => key);
+}
+
+function applyOption(key: string, rule: OptionRule, raw: unknown): { value: string; note?: string } {
+  if (typeof raw !== "string" || !raw) return { value: "" };
+  if (rule.kind === "choice") {
+    return rule.choices.some((c) => c.id === raw)
+      ? { value: raw }
+      : { value: "", note: `That ${label(key)} isn't available.` };
+  }
+  const cased = [...(rule.uppercase ? raw.toUpperCase() : raw).normalize("NFC")];
+  const usable = cased.filter(rule.allows);
+  const value = [...usable.join("").replace(/ +/g, " ").trim()].slice(0, rule.maxLength).join("").trim();
+  if (usable.length < cased.length) return { value, note: "Some characters can't be printed, so they were left out." };
+  if (usable.length > rule.maxLength) return { value, note: `The ${label(key)} can be up to ${rule.maxLength} characters.` };
+  return { value };
 }
 
 function toAttribute(value: unknown): AttributeSpec | null {

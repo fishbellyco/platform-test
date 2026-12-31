@@ -11,17 +11,19 @@
   </head>
   <body>
     <!-- Stand-in for a brand's product page. Open at http://localhost:3000/embed-demo.html -->
-    <h1>Organic Vase</h1>
+    <h1>Demo Brand</h1>
     <p>A pretend product page on a brand's own site.</p>
-    <button id="customise">Customise with AI</button>
+    <button data-product="moth_keyring_001">Make your can keyring</button>
+    <button data-product="vase_001">Customise a vase with AI</button>
     <pre id="result">No design yet.</pre>
 
     <script src="/embed.js"></script>
     <script>
-      document.getElementById("customise").addEventListener("click", function () {
+      document.addEventListener("click", function (event) {
+        if (!event.target.dataset.product) return;
         Fishbelly.open({
           brand: "demo",
-          product: "vase_001",
+          product: event.target.dataset.product,
           onApproved: function (design) {
             // A real brand would add design.designId to the cart line here.
             document.getElementById("result").textContent = JSON.stringify(design, null, 2);

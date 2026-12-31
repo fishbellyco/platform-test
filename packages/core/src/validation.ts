@@ -7,6 +7,8 @@ export interface Measurements {
   baseDiameterMm: number | null;
   minWallThicknessMm: number | null;
   watertight: boolean | null;
+  /** Product-specific measurements, keyed by the template's dimension names. */
+  extra?: Record<string, number | null>;
 }
 
 export type CheckStatus = "pass" | "fail" | "not_checked";
@@ -40,7 +42,7 @@ export function evaluateMeasurements(m: Measurements, template: ProductTemplate)
   const checks: CheckResult[] = [];
 
   for (const [key, rule] of Object.entries(template.dimensions)) {
-    const value = MEASURED[key]?.(m) ?? null;
+    const value = m.extra?.[key] ?? MEASURED[key]?.(m) ?? null;
     if (value === null) {
       checks.push({ check: key, status: "not_checked", detail: `${label(key)} was not measured.` });
       continue;
@@ -79,6 +81,14 @@ export function evaluateMeasurements(m: Measurements, template: ProductTemplate)
             detail: m.watertight ? "Closed, printable surface." : "Mesh has holes or open edges.",
           },
     );
+  }
+
+  for (const [key, signedOff] of Object.entries(template.validation.signOffs ?? {})) {
+    checks.push({
+      check: key,
+      status: signedOff ? "pass" : "not_checked",
+      detail: signedOff ? "Signed off on a physical sample." : "Not yet signed off on a physical sample.",
+    });
   }
 
   const outcome: ValidationOutcome = checks.some((c) => c.status === "fail")

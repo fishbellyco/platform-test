@@ -69,6 +69,7 @@ export default async function DesignPage({ params }: { params: Promise<{ id: str
               download {asset.format.toUpperCase()}
             </a>
           </h2>
+          {asset.packList && <p className="mb-2">Pack: {asset.packList.join(" · ")}</p>}
           <ul>
             {asset.checks.map((c) => (
               <li key={c.check}>

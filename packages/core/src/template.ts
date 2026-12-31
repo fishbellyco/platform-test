@@ -1,6 +1,9 @@
 // Product templates: the source of truth for what may and may not change.
 // This package has no dependencies and no Node imports, so the browser can use it.
 
+import { CHARMS, FLAVOURS } from "./keyring/catalogue";
+import { hasGlyph } from "./keyring/label";
+
 export type ManufacturingMethod = "3d_printing" | "metal_casting" | "embroidery";
 
 export type DimensionRule =
@@ -12,19 +15,32 @@ export type DimensionRule =
   | { kind: "maximum"; value: number }
   | { kind: "minimum"; value: number };
 
+export type OptionRule =
+  | { kind: "choice"; required: boolean; choices: { id: string; name: string }[] }
+  | { kind: "text"; maxLength: number; uppercase: boolean; allows: (char: string) => boolean };
+
 export interface ProductTemplate {
   id: string;
   version: number;
   name: string;
   category: string;
+  /**
+   * "generated": the customer describes it and AI proposes it.
+   * "assembled": the customer picks from `options` and code builds it from approved parts.
+   */
+  making: "generated" | "assembled";
   manufacturingMethod: ManufacturingMethod;
   units: "mm";
   dimensions: Record<string, DimensionRule>;
   /** Attribute name -> may the customer customise it? Anything absent is not allowed. */
   customisation: Record<string, boolean>;
+  /** Choices offered on assembled products. */
+  options?: Record<string, OptionRule>;
   validation: {
     toleranceMm: number;
     requireWatertight: boolean;
+    /** Physical checks no mesh can answer. `false` = nobody has signed it off, so orders wait for review. */
+    signOffs?: Record<string, boolean>;
   };
 }
 
@@ -34,6 +50,7 @@ const vase001: ProductTemplate = {
   version: 1,
   name: "Organic Vase",
   category: "homeware",
+  making: "generated",
   manufacturingMethod: "3d_printing",
   units: "mm",
   dimensions: {
@@ -52,7 +69,40 @@ const vase001: ProductTemplate = {
   validation: { toleranceMm: 0.5, requireWatertight: true },
 };
 
-const TEMPLATES: Record<string, ProductTemplate> = { [vase001.id]: vase001 };
+// Dimensions measured from "MOTH Margarita - integral rear tab lifter" (the approved prototype).
+const mothKeyring001: ProductTemplate = {
+  id: "moth_keyring_001",
+  version: 1,
+  name: "MOTH Can Keyring",
+  category: "accessory",
+  making: "assembled",
+  manufacturingMethod: "3d_printing",
+  units: "mm",
+  dimensions: {
+    can_diameter: { kind: "locked", value: 28 },
+    height: { kind: "locked", value: 56.57 },
+    lever_reach: { kind: "locked", value: 16.495 },
+    lever_thickness: { kind: "locked", value: 1.71 },
+    lever_slot_height: { kind: "locked", value: 6.14 },
+  },
+  customisation: {},
+  options: {
+    flavour: { kind: "choice", required: true, choices: FLAVOURS.map(({ id, name }) => ({ id, name })) },
+    text: { kind: "text", maxLength: 10, uppercase: true, allows: hasGlyph },
+    charm: { kind: "choice", required: false, choices: CHARMS },
+  },
+  validation: {
+    toleranceMm: 0.05,
+    requireWatertight: true,
+    // Set to true once a printed keyring has opened real cans without the lip or loop failing.
+    signOffs: { lever_print_trial: false },
+  },
+};
+
+const TEMPLATES: Record<string, ProductTemplate> = {
+  [vase001.id]: vase001,
+  [mothKeyring001.id]: mothKeyring001,
+};
 
 export function getTemplate(id: string): ProductTemplate | null {
   return TEMPLATES[id] ?? null;

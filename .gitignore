@@ -7,3 +7,6 @@ __pycache__/
 .venv/
 *.tsbuildinfo
 next-env.d.ts
+
+# Client files that must not be published (this repository is public)
+private/

@@ -13,8 +13,15 @@ const BRANDS: Record<string, Brand> = {
     id: "demo",
     name: "Demo Brand",
     allowedOrigin: "http://localhost:3000",
-    templateIds: ["vase_001"],
+    templateIds: ["vase_001", "moth_keyring_001"],
     theme: { accent: "#1f3a5f" },
+  },
+  moth: {
+    id: "moth",
+    name: "MOTH",
+    allowedOrigin: "https://mothdrinks.com", // confirm the exact shop origin before going live
+    templateIds: ["moth_keyring_001"],
+    theme: { accent: "#141416" },
   },
 };
 

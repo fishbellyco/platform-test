@@ -76,7 +76,8 @@ create table manufacturing_assets (
   session_id          text not null references design_sessions (id),
   approved_design_id  text not null references approved_designs (id),
   mesh_url            text not null,
-  format              text not null,
+  format              text not null,                   -- stl | 3mf
+  pack_list           jsonb,                           -- string[], for products made of several parts
   measurements        jsonb not null,
   checks              jsonb not null,
   outcome             text not null,            -- production_ready | needs_review | failed
